@@ -4,8 +4,8 @@
 
 ---
 
-Diese Dokumentation beschreibt den Aufbau von **Remi AI** -
-eines sozialen KI-Agenten für Live-Streaming. Sie ist als Konzeptpapier gedacht:
+Diese Dokumentation beschreibt den Aufbau von **Remi AI**, einem sozialen
+KI-Agenten mit Stimme und Gedächtnis. Sie ist als Konzeptpapier gedacht:
 Sie erklärt Entwurfsentscheidungen und ihren Hintergrund, nicht die Bedienung.
 Die Implementierung ist Closed Alpha und nicht Teil dieses Repositories.
 

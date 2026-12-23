@@ -1,14 +1,15 @@
 # Remi AI — Concept Paper
 
-![Remi AI: Your social AI agent for streaming, chat and more](docs/bilder/titel-en.webp)
-
 [Deutsch](README.md) | [English (Here)] | [Documentation](docs/index.md)
+
+![Remi AI: Your social AI agent for streaming, chat and more](docs/bilder/titel-en.webp)
 
 ---
 
-**Remi AI** is a social AI agent for live streaming. It listens on call, reads
-along in chat, remembers the people in front of it — and decides for itself
-whether, when and how to react.
+**Remi AI** is a social AI agent with a voice, a memory and a personality of its
+own. It listens on call, reads along in chat, remembers the people in front of it —
+and decides for itself whether, when and how to react. It is tested daily in live
+streaming, but [not built for that alone](#streaming-is-the-reference-case-not-the-limit).
 
 > ℹ️ **This repository is documentation, not a program.** The implementation is
 > closed alpha and not public. What is written here is how the system is built,
@@ -78,7 +79,7 @@ Moderation is the part with teeth, and therefore the reason the
 
 ### Streaming is the reference case, not the limit
 
-Live streaming is the use for which Remi AI was built and is tested daily — and the
+Live streaming is where Remi AI started out and is tested daily — and the
 most demanding one: many unfamiliar speakers at once, real time, and every
 mistake is immediately audible. The architecture itself knows nothing of this.
 Three things are interchangeable:

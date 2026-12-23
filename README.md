@@ -1,14 +1,15 @@
 # Remi AI - Konzeptpapier
 
-![Remi AI: Dein sozialer KI-Agent für Streaming, Chat und mehr](docs/bilder/titel-de.webp)
-
 [Deutsch (Hier)] | [English](README-EN.md) | [Dokumentation](docs/index.md)
+
+![Remi AI: Dein sozialer KI-Agent für Streaming, Chat und mehr](docs/bilder/titel-de.webp)
 
 ---
 
-**Remi AI** ist ein sozialer KI-Agent für Live-Streaming. Er hört auf Zuruf, liest
-den Chat mit, erinnert sich an die Leute davor - und entscheidet selbst, ob,
-wann und wie er reagiert.
+**Remi AI** ist ein sozialer KI-Agent mit Stimme, Gedächtnis und eigener
+Persönlichkeit. Er hört auf Zuruf, liest den Chat mit, erinnert sich an die Leute
+davor - und entscheidet selbst, ob, wann und wie er reagiert. Erprobt wird er
+täglich im Live-Streaming, gebaut ist er [nicht nur dafür](#streaming-ist-der-referenzfall-nicht-die-grenze).
 
 > ℹ️ **Dieses Repository ist Dokumentation, kein Programm.** Die Implementierung
 > ist Closed Alpha und nicht öffentlich. Hier steht, wie das System aufgebaut
@@ -78,8 +79,8 @@ Die Moderation ist dabei der Teil mit Zähnen, und deshalb der Grund, warum die
 
 ### Streaming ist der Referenzfall, nicht die Grenze
 
-Live-Streaming ist der Einsatz, für den Remi AI gebaut und täglich erprobt ist -
-und der anspruchsvollste: viele fremde Sprecher gleichzeitig, Echtzeit, und
+Live-Streaming ist der Einsatz, in dem Remi AI entstanden ist und täglich erprobt
+wird - und der anspruchsvollste: viele fremde Sprecher gleichzeitig, Echtzeit, und
 jeder Fehler ist sofort hörbar. Die Architektur selbst weiß davon nichts.
 Austauschbar sind drei Dinge:
 
