@@ -112,9 +112,10 @@ function so that no control token becomes visible by a detour.
 A security paper without limits is advertising. Three things belong here:
 
 **The access layer is a shared secret.** The server checks a configurable key on
-requests. If none is set and the service is run on an open network, it is
-reachable by anyone who finds it. That is an operational decision this paper
-cannot take away.
+requests. If none is set, it only answers requests from its own computer. With a
+key, whoever holds it may do everything the interface can - it does not tell
+individual clients apart. Who receives it, and whether the path there is encrypted,
+remains an operational decision this paper cannot take away.
 
 **The safeguards protect the server, not the model from itself.** Everything
 described above ensures that a viewer cannot trigger an action they are not

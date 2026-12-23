@@ -1,10 +1,12 @@
-# Remi-AI Stream Companion — Concept Paper
+# Remi AI — Concept Paper
+
+![Remi AI: Your social AI agent for streaming, chat and more](docs/bilder/titel-en.webp)
 
 [Deutsch](README.md) | [English (Here)] | [Documentation](docs/index.md)
 
 ---
 
-**Remi** is a social AI agent for live streaming. It listens on call, reads
+**Remi AI** is a social AI agent for live streaming. It listens on call, reads
 along in chat, remembers the people in front of it — and decides for itself
 whether, when and how to react.
 
@@ -12,6 +14,9 @@ whether, when and how to react.
 > closed alpha and not public. What is written here is how the system is built,
 > how it handles viewer data, and why the control layer was designed the way it
 > was.
+
+**As of:** 23 December 2026 · describes Remi AI **0.7.0.00000-alpha**. Older
+versions may differ.
 
 ## What this is about
 
@@ -34,13 +39,13 @@ one can read up on before putting such a thing into a stream.
 
 ## What is it?
 
-Remi sits between the chat frontend and the AI services and holds everything
+Remi AI sits between the chat frontend and the AI services and holds everything
 that has state: conversation history, user profiles, moderation history, stream
 status and persona. The frontend only delivers events and performs actions.
 
 ```text
-   Client                      Remi                       AI services
-   ──────                      ────                       ───────────
+   Client                      Remi AI                    AI services
+   ──────                      ───────                    ───────────
    Chat in           ──▶       Persona · History   ──▶     Reply text
    Stream events     ──▶       Memory · Rules      ──▶     Speech output
    Timeout / Ban     ◀──       Voice path
@@ -73,7 +78,7 @@ Moderation is the part with teeth, and therefore the reason the
 
 ### Streaming is the reference case, not the limit
 
-Live streaming is the use for which Remi was built and is tested daily — and the
+Live streaming is the use for which Remi AI was built and is tested daily — and the
 most demanding one: many unfamiliar speakers at once, real time, and every
 mistake is immediately audible. The architecture itself knows nothing of this.
 Three things are interchangeable:
@@ -111,8 +116,8 @@ the device:
 **Both ends of the scale can be configured.** If the configuration points at a
 self-hosted language model and a local voice, then with local recognition — the
 default — **nothing** leaves the machine any more, apart from the hourly check
-for updates (no user data, but IP address and time; details in
-`docs/en/data.md`). Point all four stages at
+for updates and a daily list for the model check (no user data, but IP address
+and time; details in `docs/en/data.md`). Point all four stages at
 services instead, and practically everything leaves the device, to **as many as
 four different providers**: the audio to the recogniser, the history to the
 language model, the spoken sentence to the voice, and depending on the task
@@ -123,6 +128,11 @@ listens continuously always gets a recogniser on the device — otherwise every
 utterance in the room would go out. The same goes for the **voice check**: the
 streamer's voice profile — number series, no recordings — is created and
 computed only on the device.
+
+"Device" means the computer Remi AI runs on. Since 0.6.8 that can also be a
+**server of your own** that windows and browsers connect to with encryption; what
+goes over the wire is on the [data page](docs/en/data.md#server-and-client) as
+well.
 
 The normal case lies in between, and the stages are set individually. Details,
 and the important qualification — *what exactly goes into a prompt* — are on the
@@ -144,4 +154,4 @@ without this code.
 
 The texts in this repository are licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The software
-described is not covered by this.
+described and the title image are not covered by this.

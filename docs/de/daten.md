@@ -10,7 +10,8 @@ verlässt.
 
 ## Was gespeichert wird
 
-Acht Kategorien, alle lokal als Dateien auf der Maschine des Betreibers:
+Zwölf Kategorien, in der Vorgabe alle lokal als Dateien auf der Maschine des
+Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 
 | Kategorie | Inhalt |
 | --- | --- |
@@ -21,6 +22,10 @@ Acht Kategorien, alle lokal als Dateien auf der Maschine des Betreibers:
 | **Gemeinschaftswissen** | Fakten über die Community als Ganzes, nicht einer Person zugeordnet |
 | **Erfundene Vergangenheit** | Die Hintergrundgeschichte der Persona: Anekdoten, die der Agent selbst erfunden und als solche ausgezeichnet hat, damit er sich später nicht widerspricht. Sie betreffen die Figur, nicht die Zuschauer - als Person kommt darin in der Regel nur der Streamer vor, der im Systemprompt als ihr Gegenüber hinterlegt ist (etwa: wie sich beide kennengelernt haben) |
 | **Stimmprofil** (optional) | Zahlenreihen, die die Stimme des **Streamers** beschreiben - errechnet aus sechs Aufnahmen, die er beim Einrichten selbst spricht. **Die Aufnahmen selbst werden nicht gespeichert**, nur diese Zahlen. Sie sind biometrische Daten (DSGVO Art. 9). Zuschauer betrifft das Profil nie; ihre Stimmen werden geprüft, aber nicht festgehalten, siehe [unten](#die-stimmprüfung-bleibt-auf-dem-gerät). Zur Gegenprobe kommen Zahlenreihen fremder Stimmen aus einem offenen Korpus dazu |
+| **WebUI-Konto** (optional) | Das Konto des **Betreibers** für die Weboberfläche auf anderen Geräten im Heimnetz: Kontoname, das Passwort nur als scrypt-Hash mit Salz. Je angemeldetem Gerät eine Sitzung: der SHA-256 ihrer Kennung (nie die Kennung selbst), die Browserkennung (User-Agent, gekürzt), Zeitpunkt der Anmeldung und der letzten Nutzung. Bis das Konto angelegt ist, liegen Name und Passwort eines vorläufigen Admins im Klartext in einer Datei, die nur der eigene Benutzer lesen kann. Zuschauer betrifft das nie |
+| **Sperrliste der Weboberfläche** (nur mit Reverse Proxy) | Netzadressen (eine IPv4-Adresse oder ein IPv6-Netz) von Geräten, die sich **von außen** mit falschem Passwort oder Schlüssel an der Weboberfläche anzumelden versuchten, mit Stufe und Zeitraum der Sperre; dazu Netze und ganze Länder, die der Betreiber von Hand sperrt, mit seiner Notiz. Das sind **mögliche Angreifer, keine Zuschauer**: Chatnutzer erreichen Remi AI über die Plattform und Streamer.bot, ihre IP-Adressen sieht der Server nie. Die Liste ist mit keinem Zuschauerprofil verknüpft |
+| **Gelöschte und umbenannte Personen** | Je Löschung oder Umbenennung der Zeitpunkt und eine gesalzene Kennung des Namens (bei einer Umbenennung beider Namen), nicht der Name selbst. Damit bringt ein älteres [Backup](#das-volle-backup) niemanden zurück, der inzwischen gelöscht wurde oder widersprochen hat. Nur solange eine Löschung oder ein Widerspruch noch nicht in allen Kopien angekommen ist, steht der Name im Klartext auf einer Merkliste |
+| **Gespeicherter Prompt** (nur auf Klick) | Die letzte Anfrage an das Haupt-Sprachmodell im Wortlaut, wenn der Betreiber sie zur Fehlersuche speichert - mit Verlauf und Profilauszügen, siehe [unten](#was-in-den-prompt-geht) |
 | **Betriebsprotokolle** | Ablauf des Betriebs - was fehlschlug, was ausgelöst wurde. Gesprächsinhalte stehen dort nicht, siehe [unten](#betriebsprotokolle) |
 
 Bezeichner sind die Anzeigenamen aus dem Chat. Es werden keine Klarnamen,
@@ -39,18 +44,42 @@ keine personenbezogenen Daten und taucht deshalb in den folgenden Abschnitten
 nicht mehr auf. Wie er entsteht und warum es ihn gibt, steht bei der
 [Rückkopplung](technik.md#die-rückkopplung).
 
+### Wo die Daten liegen
+
+Der Betreiber wählt die Ablage. In der Vorgabe sind es einzelne Dateien, auf
+Wunsch eine Datenbankdatei (SQLite) oder ein Datenbankserver:
+
+- **Dateien, SQLite oder ein von Remi AI selbst betriebenes PostgreSQL:** alles
+  bleibt auf dem Rechner. Diesen Datenbankserver erreicht nur der Rechner
+  selbst.
+- **Ein eigener Datenbankserver** (PostgreSQL oder MariaDB): Verlauf, Tagebuch,
+  Profile, Moderationsvorgänge, erfundene Vergangenheit und Archive liegen
+  dort, wo er steht. Um Zugriff, Verschlüsselung und Sicherungen kümmert sich,
+  wer ihn betreibt. Steht er bei einem Hoster, haben die Daten das Gerät
+  verlassen.
+
+**Zu jeder Ablage gehören Kopien.** Von jeder Datei bleibt die vorige Fassung,
+von einer Datenbank eine tägliche Sicherung. Nach einem Wechsel der Ablage oder
+dem Einspielen eines Backups bleibt der alte Bestand eine Zeit lang liegen,
+siehe [Wie lange](#wie-lange). Das Stimmprofil ist davon ausgenommen.
+
 ## Wie lange
 
 | Kategorie | Aufbewahrung |
 | --- | --- |
-| Gesprächsverlauf | bis zu einem einstellbaren Umfang. Ist er erreicht, wird der ältere Teil zu einem Tagebucheintrag verdichtet und aus dem Verlauf genommen; der Wortlaut liegt danach im Archiv, bis Verlauf und Archiv zusammen einen einstellbaren Gesamtumfang überschreiten, mindestens aber eine Frist (Vorgabe 14 Tage), und wird dann gelöscht, das Älteste zuerst. In der Vorgabe ist der Gesamtumfang so groß wie der Verlauf selbst: nach der Frist bleibt dann höchstens so viel Wortlaut im Archiv, wie zusammen mit dem Verlauf in diesen Umfang passt. Wird Remi länger nicht benutzt, bleibt dieser Rest auch über die Frist hinaus liegen, bis der Verlauf wieder wächst |
+| Gesprächsverlauf | bis zu einem einstellbaren Umfang. Ist er erreicht, wird der ältere Teil zu einem Tagebucheintrag verdichtet und aus dem Verlauf genommen; der Wortlaut liegt danach im Archiv, bis Verlauf und Archiv zusammen einen einstellbaren Gesamtumfang überschreiten, mindestens aber eine Frist (Vorgabe 14 Tage), und wird dann gelöscht, das Älteste zuerst. In der Vorgabe ist der Gesamtumfang so groß wie der Verlauf selbst: nach der Frist bleibt dann höchstens so viel Wortlaut im Archiv, wie zusammen mit dem Verlauf in diesen Umfang passt. Wird Remi AI länger nicht benutzt, bleibt dieser Rest auch über die Frist hinaus liegen, bis der Verlauf wieder wächst |
 | Tagebuch | unbefristet. Einträge, die älter als eine Woche sind (einstellbar), werden zu einem Rückblick zusammengefasst; die ersetzten Einträge liegen eine Frist im Archiv und werden dann gelöscht, der Rückblick bleibt |
 | Zuschauerprofile | unbefristet, bis der Betreiber löscht oder die betroffene Person widerspricht. Geht ein Name an jemand anderen, wird das Profil des Vorgängers beiseitegelegt und **nach 180 Tagen gelöscht**, wenn er es nicht zurückholt (siehe [Widerspruch](#widerspruch)) |
 | Moderationsvorgänge | die Eskalationsstufe sinkt zeitgesteuert von selbst; die Vorgänge selbst bleiben |
 | Gemeinschaftswissen | unbefristet |
 | Erfundene Vergangenheit | unbefristet |
-| Stimmprofil | bis der Streamer es im Menü löscht. Es gibt **keine Sicherungskopien**: Löschen entfernt es vollständig |
-| Betriebsprotokolle | feste Frist, ältere Dateien werden beim Start gelöscht |
+| Stimmprofil | bis der Streamer es in der Weboberfläche löscht. Es gibt **keine automatischen Sicherungskopien**: Löschen entfernt es vom Rechner vollständig. Hat der Betreiber vorher ein [volles Backup](#das-volle-backup) erstellt, steht es dort noch darin, verschlüsselt |
+| Gelöschte und umbenannte Personen | unbefristet, ohne Namen. Von der Merkliste verschwindet ein Name, sobald alle Kopien bereinigt sind |
+| Gespeicherter Prompt | **bis der Betreiber ihn von Hand löscht.** Die Frist der Betriebsprotokolle gilt für ihn nicht |
+| Kopien | die vorige Fassung bis zur nächsten Änderung, die tägliche Sicherung bis zur nächsten. Der Bestand von vor einem Wechsel der Ablage oder einem eingespielten Backup sieben Tage; die dabei ersetzten Einstellungen und Persona-Dateien der letzten drei Male |
+| Betriebsprotokolle | feste Frist (Vorgabe 14 Tage), ältere Dateien werden beim Start gelöscht |
+| WebUI-Konto | bis der Betreiber es löscht. Eine Sitzung verfällt 30 Tage nach ihrer letzten Nutzung; Abmelden oder ein neues Passwort beendet sie sofort. Der vorläufige Admin verschwindet, sobald das Konto angelegt ist. Die Adresse eines Geräts mit falschen Anmeldeversuchen bleibt eine Minute im Speicher, für die Sperre. Konto, Zertifikat und Zugangsschlüssel kann der Betreiber in eine mit Passwort verschlüsselte Datei exportieren; sie verlässt den Rechner nur, wenn er sie selbst weitergibt |
+| Sperrliste der Weboberfläche | Fehlversuche je Netz eine Stunde im Speicher. Die erste Sperre (eine Minute) steht nur im Speicher, Wiederholungen in der Datenablage; die längste automatische Sperre dauert 7 Tage, 24 Stunden nach ihrem Ende ist der Eintrag gelöscht. Einträge von Hand bleiben, bis der Betreiber sie löscht oder ihre Dauer abläuft (dann ebenso 24 Stunden). Ohne Reverse Proxy gibt es keine Liste |
 | Zugriffe beim Nachsehen nach Updates | auf dem Server des Betreibers **höchstens sieben Tage**: die Zugriffsprotokolle werden täglich gewechselt, sieben werden vorgehalten; Forgejo selbst schreibt einzelne Anfragen nicht mit. Was GitHub aufbewahrt, bestimmt GitHub (siehe [unten](#das-nachsehen-nach-updates)) |
 
 Der **Wortlaut** eines Gesprächs bleibt damit nur befristet - was bleibt, ist
@@ -99,7 +128,9 @@ muss, versagt still.
 
 Nicht erfasst ist die Protokolldatei, die nur der Entwicklung dient - sie wird
 bei jedem Start überschrieben und existiert damit ohnehin nur für die Dauer
-einer Sitzung.
+einer Sitzung. Ebenso wenig erfasst ist ein von Hand gespeicherter Prompt: Er
+liegt im selben Ordner, enthält aber Gespräch und Profilangaben im Wortlaut und
+bleibt, bis der Betreiber ihn löscht.
 
 ## Was die Maschine verlässt
 
@@ -138,8 +169,8 @@ Drei Dinge begrenzen das, und alle drei sind Bauart, nicht Versprechen:
 **Die Sprachausgabe muss aber nicht in die Cloud.** Sie läuft über eine
 austauschbare Schicht, und es stehen lokale Stimmen zur Wahl, die auf der CPU
 vertonen - ohne Konto und ohne Netzverbindung. Wer eine davon einstellt,
-überträgt für die Sprachausgabe **gar nichts**. Das ist eine Einstellung im
-Menü, kein anderer Programmstand.
+überträgt für die Sprachausgabe **gar nichts**. Das ist eine
+Einstellung, kein anderer Programmstand.
 
 Solange ein Cloud-Adapter eingestellt ist, gelten zwei Einschränkungen, die in
 beide Richtungen gehen. Er bekommt **deutlich weniger** als das Sprachmodell:
@@ -246,9 +277,11 @@ Vorgabe schweigt er nach zwei Meldungen ohne Antwort, bis wieder jemand schreibt
 Seit 0.6.6.50000-alpha kann der Agent die Stimme des Streamers kennenlernen.
 Der Streamer spricht dafür beim Einrichten sechs kurze Aufnahmen; daraus
 entsteht das **Stimmprofil** - Zahlenreihen, keine Aufnahmen. Danach wird jede
-Äußerung, die das Mikrofon aufnimmt, mit diesem Profil verglichen. In der
-ersten Ausbaustufe nur gemessen: das Ergebnis steht als Prozentwert im
-Betriebsprotokoll, verworfen wird nichts.
+Äußerung, die das Mikrofon aufnimmt, mit diesem Profil verglichen. Der Betreiber
+wählt, was daraus folgt: In der Stufe *messen* steht das Ergebnis nur als
+Prozentwert im Betriebsprotokoll und in der Weboberfläche. In der Stufe *scharf*
+wird eine Aufnahme, die lang genug für ein Urteil ist und nicht passt,
+**verworfen, bevor sie das Sprachmodell erreicht**.
 
 Drei Dinge gelten dabei, und alle drei sind Bauart:
 
@@ -262,7 +295,10 @@ Drei Dinge gelten dabei, und alle drei sind Bauart:
   eine Zeile mit dem Prozentwert im Protokoll, ohne Namen und ohne Inhalt.
 - **Das Profil gehört dem Streamer und ist abschaltbar.** Die Funktion ist in
   der Vorgabe aus, das Profil entsteht nur, wenn er es selbst einrichtet, und
-  „Stimmprofil löschen“ entfernt es ohne Sicherungskopie.
+  „Löschen“ entfernt es, ohne dass Remi AI eine Kopie behält.
+
+Im Betrieb mit [Server und Client](#server-und-client) liegt das Profil beim
+Client und wird dort geprüft; der Server erfährt nur, ob die Stimme passt.
 
 Der Widerspruchsweg der Zuschauer berührt das Profil nicht - es enthält keine
 Zuschauerdaten.
@@ -278,6 +314,71 @@ der Ton wird verworfen, nur die Zahlen bleiben. Die Datensatzkarte verlangt,
 die Sprecher nicht zu identifizieren - die Gegenprobe fragt nur, ob jemand
 **nicht** der Streamer ist. Ist die Sprachausgabe ein Cloud-Dienst, gehen
 außerdem **einmal** drei feste Sätze dorthin, nach Rückfrage.
+
+### Die Weboberfläche auf anderen Geräten
+
+Seit 0.6.8.01331 lässt sich die Weboberfläche auch von einem anderen Gerät im
+Heimnetz öffnen, **nur mit Anmeldung** und über HTTPS (oder über einen
+Reverse-Proxy des Betreibers). Wer angemeldet ist, sieht dasselbe wie am
+Rechner selbst: Chattexte, was der Agent hört und spricht, den Atlas mit
+Zuschauerprofilen und Moderationsgründen, die Einstellungen. Diese Daten
+verlassen damit den Rechner - aber nur zu einem Gerät, das der Betreiber mit
+seinem eigenen Konto angemeldet hat. Auf dem Rechner selbst geht die
+Oberfläche weiter ohne Passwort; was dort von außen über einen Tunnel oder
+Proxy kommt, zählt nicht als lokal. Ein Konto für mehrere Personen gibt es
+nicht.
+
+Über einen Reverse-Proxy mit eigener Domain ist die Oberfläche auch **aus dem
+Internet** erreichbar. Dann greift die Sperrliste aus der
+[Tabelle oben](#was-gespeichert-wird). Sperrt der Betreiber ganze Länder, schlägt
+Remi AI die Adresse eines Besuchers **nur auf dem eigenen Rechner** nach, in einer
+heruntergeladenen Länderdatenbank; an einen Dienst geht sie dafür nicht.
+
+**Schlüssel bleiben auf dem Rechner.** Zugangsschlüssel und Passwörter zeigt die
+Oberfläche nicht an. Ausgenommen sind die zwei Schlüssel, die Remi AI selbst
+vergibt oder prüft - der für die eigene Schnittstelle und der für den Client:
+Sie gehen auf den Klick „Kopieren“ in die Zwischenablage des angemeldeten
+Geräts.
+
+### Server und Client
+
+Seit 0.6.8 kann Remi AI als **Server ohne Bildschirm** laufen, mit einem Client am
+Arbeitsplatz oder nur über den Browser. Gedächtnis, Profile und Protokolle liegen
+dann auf dem Server. Zwischen beiden geht verschlüsselt hin und her:
+
+| Weg | Was |
+| --- | --- |
+| Client → Server | der erkannte Text einer Äußerung, auch die Zwischenstände, und ob die Stimmprüfung passt. **Der aufgenommene Ton bleibt beim Client** |
+| Browser → Server | Spricht der Betreiber im Browser, geht dagegen **der Ton des Mikrofons** an den Server und wird dort erkannt. Gespeichert wird er nicht, nur der erkannte Text wie bei jeder Runde |
+| Server → Client oder Browser | der Ton der Antwort, die Weboberfläche und die Konsolenausgabe des Servers. Für das Stimmprofil am Client dazu die Zahlenreihen der Gegenprobe |
+
+Das Mikrofon im Browser öffnet sich erst nach einem Klick und mit der Freigabe
+des Browsers. Es bleibt dann offen, bis die Seite geschlossen wird. Eine
+[Stimmprüfung](#die-stimmprüfung-bleibt-auf-dem-gerät) gibt es auf diesem Weg
+nicht: Erkannt wird, wer am Mikrofon spricht.
+
+**Wo der Server steht, entscheidet mit.** Im eigenen Haus sieht kein Dritter die
+Daten. Auf einem gemieteten Server liegt alles aus der Tabelle „Was gespeichert
+wird“ beim Hoster, auch wenn alle vier Stufen dort lokal laufen. Er gehört dann
+in die Auftragsverarbeitung.
+
+### Das volle Backup
+
+Seit 0.6.8.03364-alpha kann der Betreiber alles, was sich nicht neu laden lässt,
+in eine Datei schreiben: Einstellungen, Zugangsdaten, Persona und das ganze
+Gedächtnis - Profile, Verlauf, Tagebuch, Archive, Moderationsvorgänge,
+Sperrliste und das Stimmprofil, also auch **biometrische Daten**.
+
+- **Verschlüsselt:** AES-256-GCM, der Schlüssel entsteht aus einem Passwort, das
+  der Betreiber wählt. Ohne Passwort ist nicht einmal zu sehen, was darin steht.
+- **Nur am eigenen Rechner oder im gekoppelten Remi-Fenster:** Im Browser lässt
+  sich kein Backup erstellen. Eine gestohlene Anmeldung zöge sonst alles auf
+  einmal ab.
+- **Remi AI verschickt es nicht.** Wohin die Datei kommt, entscheidet der
+  Betreiber, und er löscht sie auch: Ein Widerspruch erreicht sie nicht.
+- **Beim Einspielen gelten Widersprüche und Löschungen weiter**, die seit dem
+  Backup dazukamen. **Das gilt nur auf demselben Rechner:** Ein frisch
+  aufgesetzter weiß davon nichts. Dort muss der Betreiber sie selbst nachholen.
 
 ### Vollständig lokaler Betrieb
 
@@ -308,8 +409,9 @@ Drei Einschränkungen, damit die Aussage trägt:
   Dabei gehen **keine Nutzerdaten** hinaus - es wird nur heruntergeladen. Im
   Betrieb danach ist keine Verbindung nötig.
 - **Das Nachsehen nach Updates geht trotzdem hinaus.** Seit 0.6.7 fragt
-  Remi AI stündlich nach einem neuen Stand - ohne Nutzerdaten, aber mit
-  IP-Adresse und Uhrzeit (siehe [unten](#das-nachsehen-nach-updates)).
+  Remi AI stündlich nach einem neuen Stand und einmal am Tag nach einer Liste
+  für die Modellprüfung - ohne Nutzerdaten, aber mit IP-Adresse und Uhrzeit
+  (siehe [unten](#das-nachsehen-nach-updates)).
 - **Der Client ist eine eigene Frage.** Der Server hat keine Plattform-Anbindung
   (siehe [Datensparsamkeit](#datensparsamkeit-im-entwurf)); die Verbindung zu
   Twitch, YouTube oder Discord besteht beim Frontend. „Lokal" bezieht sich auf
@@ -347,6 +449,16 @@ sonst vollständig lokalen Betrieb.
 
 Eine frische Installation über den Runner (`run.bat`) lädt das Release
 ebenfalls von GitHub, mit denselben Angaben - einmal, bei der Einrichtung.
+
+**Zwei weitere Abrufe** laufen im Betrieb, beide aus einem öffentlichen
+Repository des Projekts auf GitHub, ohne Lese-Token und ohne Nutzerdaten. Auch
+hier sieht GitHub IP-Adresse und Uhrzeit:
+
+- **Einmal am Tag** die Sperrliste der Modellprüfung: bekannte schädliche
+  Modelldateien, gegen die Remi AI Modelle auf dem Rechner prüft. Abschalten
+  lässt sich das derzeit nicht.
+- **Höchstens einmal pro Woche** die Länderdatenbank - nur, wenn der Betreiber
+  Länder sperrt und dem ersten Download zugestimmt hat.
 
 ### Und der Gegenpol: vollständig fremder Betrieb
 
@@ -400,6 +512,10 @@ gespeicherten Zuschauerdaten an diesen Anbieter - nicht als Datenbank-Export,
 aber laufend und in Ausschnitten. Das ist keine Nebenwirkung, sondern der
 Mechanismus, durch den der Agent sich überhaupt an Leute erinnert.
 
+**Der Betreiber kann es nachlesen.** Die Weboberfläche zeigt die letzte Anfrage
+im Wortlaut, je eine aus Sprache und Chat, gehalten nur im Arbeitsspeicher. Erst
+wenn er sie speichert, entsteht eine Datei - mit allem, was oben steht.
+
 Wer das nicht möchte, kann das Sprachmodell auf einen selbst betriebenen
 Endpunkt zeigen. Zusammen mit einer lokalen Stimme und der lokalen Erkennung -
 der Vorgabe - verlässt dann **nichts mehr** die Maschine: Erkennung, Modell und
@@ -448,7 +564,16 @@ sonst läuft der Widerspruchsweg ins Leere, während dieses Papier ihn zusagt.
 Er **leert und sperrt** die betroffenen Felder. Das Sperren ist dabei der
 wichtigere Teil: Ein bloßes Löschen würde bedeuten, dass die Gedächtnispflege
 dieselben Angaben beim nächsten Gespräch erneut sammelt. Ein gesperrtes Feld
-kann nicht wieder befüllt werden, auch nicht vom Modell.
+kann nicht wieder befüllt werden, auch nicht vom Modell. Aufheben kann die
+Sperre nur der Betreiber, in der Weboberfläche, je Feld und nach Rückfrage; von
+selbst fällt sie nie.
+
+**Er gilt auch für die Kopien, die Remi AI selbst anlegt.** Die Sicherung wird
+gleich neu geschrieben, ein alter Bestand von vor einem Wechsel der Ablage
+gelöscht. Geht das gerade nicht, holt Remi AI es nach, spätestens beim nächsten
+Start mit Zugriff auf die Daten. **Nicht erreicht** werden Kopien, die der
+Betreiber selbst angelegt hat, volle Backups, beiseitegelegte beschädigte Dateien
+und die Sicherungen und Protokolle eines eigenen Datenbankservers.
 
 **Was dabei erhalten bleibt, und warum.** Der Widerspruch ist nicht vollständig.
 Das ist die wichtigste Einschränkung dieser Seite, deshalb hier vollständig
@@ -462,13 +587,16 @@ aufgeschlüsselt:
 | Anzeigename | **bleibt** |
 | Bevorzugte Anrede | **bleibt** |
 | Hinterlegtes Geschlecht | **bleibt** |
+| Gewünschte Sprache der Anrede | **bleibt** |
 | Einstufung durch den Agenten | **bleibt** |
 | Zeitpunkt des ersten Auftretens | **bleibt** |
 | Zeitpunkt der letzten Nachricht | **bleibt** |
+| Zeitpunkt der letzten Begrüßung | **bleibt** |
+| Vermerk der letzten Geburtstagsgratulation | geleert |
 
 Die Trennlinie folgt einem Prinzip: Geleert wird, was der Agent über eine Person
 *angesammelt* hat. Erhalten bleibt, was der Betrieb braucht, um überhaupt noch
-richtig zu funktionieren - Anzeigename und Anrede für die korrekte Ansprache,
+richtig zu funktionieren - Anzeigename, Anrede und Sprache für die korrekte Ansprache,
 das Geschlecht für die Pronomen, der Zeitpunkt des ersten Auftretens für die
 Zuordnung. Ohne Namen keine Zuordnung, ohne Zuordnung keine Sperre.
 
@@ -635,9 +763,15 @@ Es ist dasselbe Prinzip wie bei der Einstufung, nur an der Stelle, an der es am
 deutlichsten wird: Das Recht, eigene Daten löschen zu lassen, erstreckt sich
 nicht darauf, Spuren des eigenen Verhaltens gegenüber Dritten zu beseitigen.
 
-Wer eine vollständige Löschung möchte, muss sich an den Betreiber wenden - die
-Daten liegen als Dateien auf dessen Maschine, und ein vollständiges Entfernen
-ist dort eine administrative Handlung, keine Funktion des Agenten.
+Wer eine vollständige Löschung möchte, muss sich an den Betreiber wenden. Ein
+Chat-Befehl dafür fehlt mit Absicht; der Betreiber löscht in der Weboberfläche:
+
+- **das Profil**, samt Sicherung und Kopien. Trägt es einen Widerspruch, muss er
+  vorher die Sperre aufheben: Mit dem Profil verschwindet auch sie, und schreibt
+  die Person danach wieder im Chat, beginnt ein neues Profil ohne Sperre
+- **einzelne Tagebucheinträge, Anekdoten, Archivdateien und Moderationsvorgänge**
+- **nicht den laufenden Verlauf**: Dort lässt sich ein Eintrag nur berichtigen.
+  Sein Wortlaut verschwindet nach den [Fristen oben](#wie-lange)
 
 ## Datensparsamkeit im Entwurf
 
@@ -686,6 +820,11 @@ Was ein Betreiber vor dem Produktivbetrieb für sich klären sollte:
   Endpunkt, ist es ein fünfter. Der Betrieb mit einem
   lokalen Sprachmodell verkleinert diese Frage erheblich; der vollständig
   lokale Betrieb lässt sie entfallen.
+- **Betrieb für andere.** Wer Remi AI für einen anderen Streamer betreibt,
+  verarbeitet dessen Zuschauerdaten und sieht sie auch: Das Konto der
+  Weboberfläche zeigt alles, und getrennte Bereiche für mehrere Streamer gibt es
+  nicht. Dafür braucht es eine eigene Installation je Streamer, eine Vereinbarung
+  mit ihm und die Klärung, wer Auskunft gibt und löscht.
 - **Auskunft und Löschung.** Wie wird eine Anfrage beantwortet, und wer kommt an
   die Dateien?
 - **Aufbewahrung.** Profile bleiben unbefristet. Ist das gewollt?

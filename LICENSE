@@ -3,7 +3,7 @@ Creative Commons Attribution 4.0 International (CC BY 4.0)
 Copyright (c) 2026 Ise-Kaey
 
 The documentation in this repository — every Markdown file, including the
-READMEs and everything under docs/ — is licensed under the Creative Commons
+READMEs and those under docs/ — is licensed under the Creative Commons
 Attribution 4.0 International License.
 
 You are free to:
@@ -31,6 +31,6 @@ https://creativecommons.org/licenses/by/4.0/
 
 NOTE ON SCOPE
 
-This license covers the documentation only. The software it describes — the
-Remi-AI Stream Companion itself — is not part of this repository and is not
-licensed here.
+This license covers the documentation only. The software it describes, Remi AI,
+is not part of this repository and is not licensed here. Neither are the images
+under docs/bilder/: all rights reserved.

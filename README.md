@@ -1,10 +1,12 @@
-# Remi-AI Stream Companion - Konzeptpapier
+# Remi AI - Konzeptpapier
+
+![Remi AI: Dein sozialer KI-Agent für Streaming, Chat und mehr](docs/bilder/titel-de.webp)
 
 [Deutsch (Hier)] | [English](README-EN.md) | [Dokumentation](docs/index.md)
 
 ---
 
-**Remi** ist ein sozialer KI-Agent für Live-Streaming. Er hört auf Zuruf, liest
+**Remi AI** ist ein sozialer KI-Agent für Live-Streaming. Er hört auf Zuruf, liest
 den Chat mit, erinnert sich an die Leute davor - und entscheidet selbst, ob,
 wann und wie er reagiert.
 
@@ -12,6 +14,9 @@ wann und wie er reagiert.
 > ist Closed Alpha und nicht öffentlich. Hier steht, wie das System aufgebaut
 > ist, wie es mit Zuschauerdaten umgeht und warum die Steuerungsebene so
 > entworfen wurde, wie sie entworfen wurde.
+
+**Stand:** 23.12.2026 · beschreibt Remi AI **0.7.0.00000-alpha**. Ältere
+Versionen können abweichen.
 
 ## Worum es hier geht
 
@@ -34,13 +39,13 @@ sollte man nachlesen können, bevor man so etwas in einem Stream einsetzt.
 
 ## Was ist das?
 
-Remi sitzt zwischen dem Chat-Frontend und den KI-Diensten und hält alles, was
+Remi AI sitzt zwischen dem Chat-Frontend und den KI-Diensten und hält alles, was
 Zustand hat: Gesprächsverlauf, Nutzerprofile, Moderationshistorie, Stream-Status
 und Persona. Das Frontend liefert nur Ereignisse und führt Aktionen aus.
 
 ```text
-   Client                      Remi                       KI-Dienste
-   ──────                      ────                       ──────────
+   Client                      Remi AI                    KI-Dienste
+   ──────                      ───────                    ──────────
    Chat rein         ──▶       Persona · Verlauf   ──▶    Antworttext
    Stream-Events     ──▶       Gedächtnis · Regeln ──▶    Sprachausgabe
    Timeout / Ban     ◀──       Sprachpfad
@@ -73,7 +78,7 @@ Die Moderation ist dabei der Teil mit Zähnen, und deshalb der Grund, warum die
 
 ### Streaming ist der Referenzfall, nicht die Grenze
 
-Live-Streaming ist der Einsatz, für den Remi gebaut und täglich erprobt ist -
+Live-Streaming ist der Einsatz, für den Remi AI gebaut und täglich erprobt ist -
 und der anspruchsvollste: viele fremde Sprecher gleichzeitig, Echtzeit, und
 jeder Fehler ist sofort hörbar. Die Architektur selbst weiß davon nichts.
 Austauschbar sind drei Dinge:
@@ -111,8 +116,9 @@ Daten das Gerät verlassen:
 **Beide Enden der Skala lassen sich einstellen.** Zeigt die Konfiguration auf
 ein selbst betriebenes Sprachmodell und eine lokale Stimme, verlässt bei
 lokaler Erkennung - der Vorgabe - **nichts mehr** die Maschine, bis auf das
-stündliche Nachsehen nach Updates (ohne Nutzerdaten, aber mit IP-Adresse und
-Uhrzeit; Einzelheiten in `docs/de/daten.md`). Zeigen
+stündliche Nachsehen nach Updates und eine tägliche Liste für die
+Modellprüfung (ohne Nutzerdaten, aber mit IP-Adresse und Uhrzeit;
+Einzelheiten in `docs/de/daten.md`). Zeigen
 umgekehrt alle vier Stufen auf Dienste, verlässt praktisch alles das Gerät,
 und zwar an **bis zu vier verschiedene Anbieter**: der Ton an den Erkenner,
 der Verlauf an das Sprachmodell, der gesprochene Satz an die Stimme, und je
@@ -123,6 +129,11 @@ die dauernd mithört, bekommt immer einen Erkenner auf dem Gerät - sonst ginge
 jede Sprachregung im Raum hinaus. Ebenso die **Stimmprüfung**: das Stimmprofil
 des Streamers - Zahlenreihen, keine Aufnahmen - entsteht und rechnet nur auf
 dem Gerät.
+
+„Gerät“ meint den Rechner, auf dem Remi AI läuft. Seit 0.6.8 kann das auch ein
+**eigener Server** sein, mit dem sich Fenster und Browser verschlüsselt
+verbinden; was dabei über die Leitung geht, steht ebenfalls auf der
+[Datenseite](docs/de/daten.md#server-und-client).
 
 Dazwischen liegt der Normalfall, und die Stufen sind einzeln einstellbar.
 Details und die wichtige Einschränkung dazu - *was genau in einen Prompt
@@ -144,4 +155,4 @@ Code nachbauen lassen.
 
 Die Texte in diesem Repository stehen unter
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die
-beschriebene Software ist davon nicht erfasst.
+beschriebene Software und das Titelbild sind davon nicht erfasst.

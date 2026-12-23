@@ -9,7 +9,8 @@ data that is, how long it stays, and what of it leaves the machine.
 
 ## What is stored
 
-Eight categories, all held locally as files on the operator's machine:
+Twelve categories, by default all held locally as files on the operator's machine
+(see [Where the data lives](#where-the-data-lives)):
 
 | Category | Contents |
 | --- | --- |
@@ -20,6 +21,10 @@ Eight categories, all held locally as files on the operator's machine:
 | **Community knowledge** | Facts about the community as a whole, not attributed to any person |
 | **Invented past** | The persona's backstory: anecdotes the agent invented and marked as such itself, so as not to contradict itself later. They concern the character, not the viewers - the only person who usually appears in them is the streamer, who is set in the system prompt as her counterpart (for instance: how the two met) |
 | **Voice profile** (optional) | Number series describing the **streamer's** voice - computed from six recordings they speak themselves during setup. **The recordings themselves are not stored**, only these numbers. They are biometric data (GDPR Art. 9). The profile never concerns viewers; their voices are checked but not kept, see [below](#the-voice-check-stays-on-the-device). The counter-check adds number series of foreign voices from an open corpus |
+| **WebUI account** (optional) | The **operator's** account for the web interface on other devices in the home network: account name, the password only as a salted scrypt hash. One session per signed-in device: the SHA-256 of its identifier (never the identifier itself), the browser identification (user agent, shortened), time of sign-in and of last use. Until the account exists, name and password of a temporary admin sit in plain text in a file only your own user can read. Viewers are never affected |
+| **Web interface ban list** (reverse proxy only) | Network addresses (an IPv4 address or an IPv6 network) of devices that tried to sign in to the web interface **from outside** with a wrong password or key, with level and period of the lock; plus networks and whole countries the operator bans by hand, with the operator's note. These are **potential attackers, not viewers**: chat users reach Remi AI through the platform and Streamer.bot, the server never sees their IP addresses. The list is linked to no viewer profile |
+| **Deleted and renamed persons** | Per deletion or rename the time and a salted identifier of the name (of both names for a rename), not the name itself. This keeps an older [backup](#the-full-backup) from bringing back anyone who has since been deleted or has objected. Only while a deletion or objection has not yet reached all copies does the name sit in plain text on a reminder list |
+| **Saved prompt** (only on click) | The last request to the main language model verbatim, if the operator saves it for troubleshooting - with history and profile excerpts, see [below](#what-goes-into-the-prompt) |
 | **Operational logs** | The course of operation - what failed, what was triggered. Conversation content does not appear there, see [below](#operational-logs) |
 
 Identifiers are the display names from chat. No real names, e-mail addresses,
@@ -37,18 +42,40 @@ personal data and therefore does not appear in the sections that follow. How it
 arises and why it exists is covered under [the feedback
 loop](technology.md#the-feedback-loop).
 
+### Where the data lives
+
+The operator chooses the storage. By default it is individual files, on request a
+database file (SQLite) or a database server:
+
+- **Files, SQLite or a PostgreSQL run by Remi AI itself:** everything stays on the
+  computer. That database server can only be reached from the computer itself.
+- **A database server of their own** (PostgreSQL or MariaDB): history, diary,
+  profiles, moderation records, invented past and archives live wherever it is.
+  Access, encryption and backups are up to whoever runs it. If it sits with a
+  hosting provider, the data has left the device.
+
+**Every storage comes with copies.** Of each file the previous version stays, of a
+database a daily backup. After switching the storage or importing a backup, the
+old data stays for a while, see [For how long](#for-how-long). The voice profile
+is exempt from this.
+
 ## For how long
 
 | Category | Retention |
 | --- | --- |
-| Conversation history | up to a configurable volume. Once it is reached, the older part is condensed into a diary entry and taken out of the history; the verbatim text then stays in an archive until history and archive together exceed a configurable total volume, but at least for a period (default 14 days), and is then deleted, oldest first. By default the total volume equals the history itself: after the period, at most as much verbatim text stays in the archive as fits into this volume together with the history. If Remi is not used for a while, this remainder stays beyond the period until the history grows again |
+| Conversation history | up to a configurable volume. Once it is reached, the older part is condensed into a diary entry and taken out of the history; the verbatim text then stays in an archive until history and archive together exceed a configurable total volume, but at least for a period (default 14 days), and is then deleted, oldest first. By default the total volume equals the history itself: after the period, at most as much verbatim text stays in the archive as fits into this volume together with the history. If Remi AI is not used for a while, this remainder stays beyond the period until the history grows again |
 | Diary | indefinite. Entries older than a week (configurable) are combined into a retrospective; the replaced entries stay in an archive for a period and are then deleted, the retrospective remains |
 | Viewer profiles | indefinite, until the operator deletes or the person concerned objects. If a name passes to someone else, the predecessor's profile is set aside and **deleted after 180 days** unless they take it back (see [Objecting](#objecting)) |
 | Moderation records | the escalation level decays automatically over time; the records themselves remain |
 | Community knowledge | indefinite |
 | Invented past | indefinite |
-| Voice profile | until the streamer deletes it in the menu. There are **no backup copies**: deleting removes it completely |
-| Operational logs | a fixed period; older files are deleted at startup |
+| Voice profile | until the streamer deletes it in the web interface. There are **no automatic backup copies**: deleting removes it from the computer completely. If the operator created a [full backup](#the-full-backup) before, it is still in there, encrypted |
+| Deleted and renamed persons | indefinite, without names. A name disappears from the reminder list once all copies are cleaned |
+| Saved prompt | **until the operator deletes it by hand.** The period of the operational logs does not apply to it |
+| Copies | the previous version until the next change, the daily backup until the next one. The data from before a storage switch or an imported backup for seven days; the settings and persona files replaced in the process for the last three times |
+| Operational logs | a fixed period (default 14 days); older files are deleted at startup |
+| WebUI account | until the operator deletes it. A session expires 30 days after its last use; signing out or a new password ends it at once. The temporary admin disappears as soon as the account exists. The address of a device with failed sign-in attempts stays in memory for one minute, for the lockout. The operator can export account, certificate and access keys into a password-encrypted file; it only leaves the computer if the operator passes it on |
+| Web interface ban list | failed attempts per network in memory for one hour. The first lock (one minute) is kept in memory only, repeats in the data storage; the longest automatic lock lasts 7 days, and 24 hours after it ends the entry is deleted. Manual entries stay until the operator deletes them or their duration runs out (then likewise 24 hours). Without a reverse proxy there is no list |
 | Requests when checking for updates | on the operator's server **at most seven days**: the access logs are rotated daily, seven are kept; Forgejo itself does not record individual requests. What GitHub keeps is up to GitHub (see [below](#checking-for-updates)) |
 
 The **verbatim text** of a conversation is thus kept only for a period - what
@@ -95,7 +122,9 @@ reasoning as the refusal of filter lists in
 guess fails silently.
 
 Not covered is the log file that serves development only - it is overwritten on
-every start and therefore exists only for the duration of a session.
+every start and therefore exists only for the duration of a session. Nor is a
+prompt saved by hand: it sits in the same folder but contains conversation and
+profile details verbatim, and stays until the operator deletes it.
 
 ## What leaves the machine
 
@@ -134,7 +163,7 @@ Three things bound that, and all three are construction rather than promise:
 **But speech output need not go to the cloud.** It runs through an exchangeable
 layer, and local voices are available that synthesise on the CPU - no account, no
 network connection. Anyone who selects one transmits **nothing at all** for
-speech output. That is a setting in the menu, not a different build.
+speech output. That is a setting, not a different build.
 
 As long as a cloud adapter is configured, two qualifications apply, and they cut
 both ways. It receives **considerably less** than the language model: no
@@ -238,9 +267,11 @@ until someone writes again.
 Since 0.6.6.50000-alpha the agent can learn the streamer's voice. The streamer
 speaks six short recordings during setup; from them the **voice profile**
 arises - number series, no recordings. After that, every utterance the
-microphone picks up is compared with this profile. In the first stage it is
-only measured: the result appears as a percentage in the operational log,
-nothing is discarded.
+microphone picks up is compared with this profile. The operator chooses what
+follows: at the level *measure* the result only appears as a percentage in the
+operational log and the web interface. At the level *strict* a recording that is
+long enough to judge and does not match is **discarded before it reaches the
+language model**.
 
 Three things hold, and all three are by design:
 
@@ -253,7 +284,10 @@ Three things hold, and all three are by design:
   the percentage in the log, without a name and without content.
 - **The profile belongs to the streamer and can be switched off.** The function
   is off by default, the profile only exists if they set it up themselves, and
-  "Delete voice profile" removes it without a backup copy.
+  "Delete" removes it without Remi AI keeping a copy.
+
+When running as [server and client](#server-and-client), the profile sits on the
+client and is checked there; the server only learns whether the voice matches.
 
 The viewers' way to object does not touch the profile - it contains no viewer
 data.
@@ -269,6 +303,68 @@ numbers remain. The dataset card asks not to identify the speakers - the
 counter-check only asks whether someone is **not** the streamer. If the voice
 output is a cloud service, three fixed sentences also go there **once**, after
 asking.
+
+### The web interface on other devices
+
+Since 0.6.8.01331 the web interface can also be opened from another device in
+the home network, **only with sign-in** and over HTTPS (or through the
+operator's reverse proxy). Whoever is signed in sees the same as on the
+computer itself: chat texts, what the agent hears and speaks, the atlas with
+viewer profiles and moderation reasons, the settings. This data therefore
+leaves the computer - but only to a device the operator signed in with their
+own account. On the computer itself the interface keeps working without a
+password; anything arriving there through a tunnel or proxy does not count as
+local. There is no account for several people.
+
+Through a reverse proxy with a domain of its own the interface can also be reached
+**from the internet**. The ban list from the [table above](#what-is-stored) then
+applies. If the operator bans whole countries, Remi AI looks up a visitor's address
+**only on its own computer**, in a downloaded country database; the address is not
+sent to any service for this.
+
+**Keys stay on the computer.** The interface does not display access keys and
+passwords. Exempt are the two keys Remi AI itself issues or checks - the one for its
+API and the one for the client: on the "Copy" click they go to the clipboard of the
+signed-in device.
+
+### Server and client
+
+Since 0.6.8 Remi AI can run as a **server without a screen**, with a client at the
+desk or through the browser alone. Memory, profiles and logs then sit on the
+server. Between the two, encrypted:
+
+| Path | What |
+| --- | --- |
+| Client → server | the recognised text of an utterance, interim results included, and whether the voice check passes. **The recorded audio stays with the client** |
+| Browser → server | if the operator speaks in the browser, however, **the microphone's audio** goes to the server and is recognised there. It is not stored, only the recognised text as in every round |
+| Server → client or browser | the audio of the reply, the web interface and the server's console output. For the voice profile on the client also the number series of the counter-check |
+
+The microphone in the browser only opens after a click and with the browser's
+permission. It then stays open until the page is closed. There is no
+[voice check](#the-voice-check-stays-on-the-device) on this path: whoever speaks
+into the microphone is recognised.
+
+**Where the server stands matters too.** In the operator's own home no third party
+sees the data. On a rented server everything from the table "What is stored" sits
+with the hosting provider, even if all four stages run locally there. The provider
+then belongs among the processors.
+
+### The full backup
+
+Since 0.6.8.03364-alpha the operator can write everything that cannot be downloaded
+again into one file: settings, access keys, persona and the entire memory -
+profiles, history, diary, archives, moderation records, ban list and the voice
+profile, and therefore **biometric data** too.
+
+- **Encrypted:** AES-256-GCM, the key is derived from a password the operator
+  chooses. Without the password not even the contents list is visible.
+- **Only on the computer itself or in the paired Remi window:** no backup can be
+  created in the browser. A stolen sign-in would otherwise take everything at once.
+- **Remi AI does not send it anywhere.** Where the file goes is up to the operator,
+  and so is deleting it: an objection does not reach it.
+- **On import, objections and deletions** added since the backup **stay in force.**
+  **That only holds on the same computer:** a freshly set up one knows nothing of
+  them. There the operator has to repeat them.
 
 ### Fully local operation
 
@@ -298,8 +394,9 @@ Three qualifications, so the claim holds:
   goes out in the process - things are only downloaded. Afterwards no
   connection is required to operate.
 - **Checking for updates goes out all the same.** Since 0.6.7 Remi AI asks
-  hourly for a new version - without user data, but with IP address and time
-  (see [below](#checking-for-updates)).
+  hourly for a new version and once a day for a list for the model check -
+  without user data, but with IP address and time (see
+  [below](#checking-for-updates)).
 - **The client is a separate question.** The server has no platform connection
   (see [Data minimisation](#data-minimisation-by-design)); the link to Twitch,
   YouTube or Discord sits with the frontend. "Local" refers to processing
@@ -337,6 +434,16 @@ operation.
 
 A fresh install via the runner (`run.bat`) also fetches the release from
 GitHub, with the same details - once, during setup.
+
+**Two further requests** run during operation, both from a public repository of the
+project on GitHub, without a read token and without user data. Here, too, GitHub
+sees the IP address and the time:
+
+- **Once a day** the block list of the model check: known malicious model files
+  that Remi AI checks the models on the computer against. This cannot be switched
+  off at present.
+- **At most once a week** the country database - only if the operator bans countries
+  and agreed to the first download.
 
 ### And the opposite pole: fully external operation
 
@@ -389,6 +496,10 @@ the stored viewer data to that provider - not as a database export, but
 continuously and in excerpts. This is not a side effect but the mechanism by
 which the agent remembers people at all.
 
+**The operator can read it.** The web interface shows the last request verbatim, one
+each from voice and chat, held in memory only. Only when they save it does a file
+arise - with everything listed above.
+
 Anyone who does not want that can point the language model at a self-hosted
 endpoint. Together with a local voice and local recognition - the default -
 nothing at all then leaves the machine: recognition, model and speech output all
@@ -435,7 +546,14 @@ while this paper promises it.
 It **clears and locks** the fields concerned. The locking is the more important
 part: mere deletion would mean that memory maintenance collects the same details
 again during the next conversation. A locked field cannot be repopulated, not
-even by the model.
+even by the model. Only the operator can lift the lock, in the web interface, per
+field and after a confirmation; it never lapses by itself.
+
+**It also applies to the copies Remi AI makes itself.** The backup is rewritten right
+away, old data from before a storage switch is deleted. If that is not possible at
+the moment, Remi AI catches up, at the latest at the next start with access to the
+data. **Not reached** are copies the operator made, full backups, damaged files set
+aside, and the backups and logs of a database server of their own.
 
 **What is retained, and why.** The objection is not complete. This is the most
 important qualification on this page, so it is broken down in full:
@@ -448,14 +566,17 @@ important qualification on this page, so it is broken down in full:
 | Display name | **retained** |
 | Preferred form of address | **retained** |
 | Recorded gender | **retained** |
+| Preferred language | **retained** |
 | The agent's assessment | **retained** |
 | Time first seen | **retained** |
 | Time of the last message | **retained** |
+| Time of the last greeting | **retained** |
+| Note of the last birthday wishes | cleared |
 
 The dividing line follows a principle: what is cleared is what the agent has
 *accumulated* about a person. What is retained is what operation needs in order
-to keep working correctly at all - display name and form of address for correct
-address, gender for pronouns, time first seen for attribution. Without a name no
+to keep working correctly at all - display name, form of address and language for
+correct address, gender for pronouns, time first seen for attribution. Without a name no
 attribution, without attribution no lock.
 
 **The time of the last greeting stays for a reason that runs against first
@@ -610,9 +731,15 @@ It is the same principle as with the assessment, only where it shows most
 plainly: the right to have one's own data erased does not extend to removing
 traces of one's own conduct towards others.
 
-Anyone wanting complete deletion has to approach the operator - the data sits as
-files on their machine, and removing it entirely is an administrative act there,
-not a function of the agent.
+Anyone wanting complete deletion has to approach the operator. There is
+deliberately no chat command for it; the operator deletes in the web interface:
+
+- **the profile**, including backup and copies. If it carries an objection, they
+  first have to lift the lock: it disappears with the profile, and if the person
+  writes in chat again afterwards, a new profile begins without a lock
+- **individual diary entries, anecdotes, archive files and moderation records**
+- **not the running history**: an entry there can only be corrected. Its verbatim
+  text disappears after the [periods above](#for-how-long)
 
 ## Data minimisation by design
 
@@ -658,6 +785,11 @@ What an operator should settle before running it in production:
   belong to the same company. If the [pre-decision in
   chat](#the-pre-decision-in-chat) gets an endpoint of its own, it is a fifth. Running with a local language model shrinks this
   question considerably; fully local operation removes it.
+- **Running it for others.** Whoever runs Remi AI for another streamer processes
+  that streamer's viewer data and sees it too: the account of the web interface
+  shows everything, and there are no separate areas for several streamers. This
+  takes an installation of its own per streamer, an agreement with them, and
+  clarity on who answers requests and deletes.
 - **Access and erasure.** How is a request answered, and who gets at the files?
 - **Retention.** Profiles persist indefinitely. Is that intended?
 

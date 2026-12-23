@@ -39,10 +39,8 @@ könnte jeder, der Text schreiben darf, im Namen eines anderen handeln.
 **3. Systemereignisse kommen nur von einem reservierten Absender.** Ereignisse
 wie Raids oder Werbepausen werden nur akzeptiert, wenn sie als von diesem
 Absender stammend gekennzeichnet sind. Aus dem Chat heraus ist das nicht
-fälschbar, weil der Client jeder Zuschauernachricht den echten Namen voranstellt
-
-- die Kennzeichnung sitzt dann nicht mehr an der Stelle, an der sie zählt.
-
+fälschbar, weil der Client jeder Zuschauernachricht den echten Namen voranstellt -
+die Kennzeichnung sitzt dann nicht mehr an der Stelle, an der sie zählt.
 Zusätzlich ist der Name reserviert und kann nie als echter Chatter existieren,
 der Namensraum ist also kollisionsfrei.
 
@@ -91,10 +89,8 @@ gleichwertige, aber funktionslose Varianten ersetzt. Die Ersetzung ist
 idempotent: Hat ein Client sie bereits vorgenommen, passiert nichts weiter, alte
 und neue Clientversionen lassen sich mischen.
 
-**Das Format des Gesprächsverlaufs.** Der Verlauf ist ein zweiter In-Band-Kanal
-
-- eine Zeile pro Gesprächszug, mit Absender und Zeitstempel. Genau das war eine
-
+**Das Format des Gesprächsverlaufs.** Der Verlauf ist ein zweiter In-Band-Kanal -
+eine Zeile pro Gesprächszug, mit Absender und Zeitstempel. Genau das war eine
 Lücke: Es genügte, in der eigenen Nachricht eine neue Zeile zu beginnen, um
 weitere Gesprächszüge zu erfinden. Auch Antworten der Bot-Persona. Das
 Sprachmodell ließ sich damit per In-Context-Learning auf eine Historie
@@ -120,9 +116,11 @@ Umweg sichtbar wird.
 Ein Sicherheitspapier ohne Grenzen ist Werbung. Drei Dinge gehören dazu:
 
 **Die Zugriffsebene ist ein geteiltes Geheimnis.** Der Server prüft bei
-Anfragen einen konfigurierbaren Schlüssel. Wird keiner gesetzt und der Dienst in
-einem offenen Netz betrieben, ist er für jeden erreichbar, der ihn findet. Das
-ist eine Betriebsentscheidung, die dieses Papier nicht abnehmen kann.
+Anfragen einen konfigurierbaren Schlüssel. Ist keiner gesetzt, beantwortet er nur
+Anfragen vom eigenen Rechner. Mit Schlüssel gilt: Wer ihn hat, darf alles, was die
+Schnittstelle kann - einzelne Clients unterscheidet er nicht. Wer ihn bekommt und
+ob der Weg dorthin verschlüsselt ist, bleibt eine Betriebsentscheidung, die
+dieses Papier nicht abnehmen kann.
 
 **Die Absicherung schützt den Server, nicht das Modell vor sich selbst.** Alles
 oben Beschriebene stellt sicher, dass ein Zuschauer keine Aktion auslösen kann,
