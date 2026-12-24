@@ -75,7 +75,7 @@ siehe [Wie lange](#wie-lange). Das Stimmprofil ist davon ausgenommen.
 | Erfundene Vergangenheit | unbefristet |
 | Stimmprofil | bis der Streamer es in der Weboberfläche löscht. Es gibt **keine automatischen Sicherungskopien**: Löschen entfernt es vom Rechner vollständig. Hat der Betreiber vorher ein [volles Backup](#das-volle-backup) erstellt, steht es dort noch darin, verschlüsselt |
 | Gelöschte und umbenannte Personen | unbefristet, ohne Namen. Von der Merkliste verschwindet ein Name, sobald alle Kopien bereinigt sind |
-| Gespeicherter Prompt | **bis der Betreiber ihn von Hand löscht.** Die Frist der Betriebsprotokolle gilt für ihn nicht |
+| Gespeicherter Prompt | wie die Betriebsprotokolle: feste Frist (Vorgabe 14 Tage), ältere Dateien werden beim Start gelöscht. Vor 0.7.0.00003-alpha blieb er liegen, bis der Betreiber ihn von Hand löschte |
 | Kopien | die vorige Fassung bis zur nächsten Änderung, die tägliche Sicherung bis zur nächsten. Der Bestand von vor einem Wechsel der Ablage oder einem eingespielten Backup sieben Tage; die dabei ersetzten Einstellungen und Persona-Dateien der letzten drei Male |
 | Betriebsprotokolle | feste Frist (Vorgabe 14 Tage), ältere Dateien werden beim Start gelöscht |
 | WebUI-Konto | bis der Betreiber es löscht. Eine Sitzung verfällt 30 Tage nach ihrer letzten Nutzung; Abmelden oder ein neues Passwort beendet sie sofort. Der vorläufige Admin verschwindet, sobald das Konto angelegt ist. Die Adresse eines Geräts mit falschen Anmeldeversuchen bleibt eine Minute im Speicher, für die Sperre. Konto, Zertifikat und Zugangsschlüssel kann der Betreiber in eine mit Passwort verschlüsselte Datei exportieren; sie verlässt den Rechner nur, wenn er sie selbst weitergibt |
@@ -128,9 +128,9 @@ muss, versagt still.
 
 Nicht erfasst ist die Protokolldatei, die nur der Entwicklung dient - sie wird
 bei jedem Start überschrieben und existiert damit ohnehin nur für die Dauer
-einer Sitzung. Ebenso wenig erfasst ist ein von Hand gespeicherter Prompt: Er
-liegt im selben Ordner, enthält aber Gespräch und Profilangaben im Wortlaut und
-bleibt, bis der Betreiber ihn löscht.
+einer Sitzung. Für einen von Hand gespeicherten Prompt gilt nur die Frist, nicht
+die ersten beiden Maßnahmen: Er liegt im selben Ordner und enthält Gespräch und
+Profilangaben im Wortlaut, bis er mit den Protokollen verfällt.
 
 ## Was die Maschine verlässt
 

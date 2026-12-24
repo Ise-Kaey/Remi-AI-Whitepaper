@@ -71,7 +71,7 @@ is exempt from this.
 | Invented past | indefinite |
 | Voice profile | until the streamer deletes it in the web interface. There are **no automatic backup copies**: deleting removes it from the computer completely. If the operator created a [full backup](#the-full-backup) before, it is still in there, encrypted |
 | Deleted and renamed persons | indefinite, without names. A name disappears from the reminder list once all copies are cleaned |
-| Saved prompt | **until the operator deletes it by hand.** The period of the operational logs does not apply to it |
+| Saved prompt | like the operational logs: a fixed period (default 14 days); older files are deleted at startup. Before 0.7.0.00003-alpha it stayed until the operator deleted it by hand |
 | Copies | the previous version until the next change, the daily backup until the next one. The data from before a storage switch or an imported backup for seven days; the settings and persona files replaced in the process for the last three times |
 | Operational logs | a fixed period (default 14 days); older files are deleted at startup |
 | WebUI account | until the operator deletes it. A session expires 30 days after its last use; signing out or a new password ends it at once. The temporary admin disappears as soon as the account exists. The address of a device with failed sign-in attempts stays in memory for one minute, for the lockout. The operator can export account, certificate and access keys into a password-encrypted file; it only leaves the computer if the operator passes it on |
@@ -122,9 +122,10 @@ reasoning as the refusal of filter lists in
 guess fails silently.
 
 Not covered is the log file that serves development only - it is overwritten on
-every start and therefore exists only for the duration of a session. Nor is a
-prompt saved by hand: it sits in the same folder but contains conversation and
-profile details verbatim, and stays until the operator deletes it.
+every start and therefore exists only for the duration of a session. A prompt
+saved by hand is subject to the period only, not to the first two measures: it sits in the
+same folder and contains conversation and profile details verbatim until it
+expires together with the logs.
 
 ## What leaves the machine
 
