@@ -16,7 +16,7 @@ streaming, but [not built for that alone](#streaming-is-the-reference-case-not-t
 > how it handles viewer data, and why the control layer was designed the way it
 > was.
 
-**As of:** 24 December 2026 · describes Remi AI **0.7.0.00003-alpha**. Older
+**As of:** 25 December 2026 · describes Remi AI **0.7.0.00162-alpha**. Older
 versions may differ.
 
 ## What this is about
@@ -54,7 +54,8 @@ status and persona. The frontend only delivers events and performs actions.
 ```
 
 The server itself has **no platform integration** — no channels, no credentials,
-no interface to Twitch, YouTube or Discord. Moderation actions travel through a
+no interface to Twitch, YouTube or Discord. What the operator writes in the web
+interface also reaches the chat through the client. Moderation actions travel through a
 queue to the client, which carries them out and acknowledges them. The server
 could not ban anyone even if it wanted to.
 

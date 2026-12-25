@@ -22,7 +22,7 @@ Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 | **Gemeinschaftswissen** | Fakten über die Community als Ganzes, nicht einer Person zugeordnet |
 | **Erfundene Vergangenheit** | Die Hintergrundgeschichte der Persona: Anekdoten, die der Agent selbst erfunden und als solche ausgezeichnet hat, damit er sich später nicht widerspricht. Sie betreffen die Figur, nicht die Zuschauer - als Person kommt darin in der Regel nur der Streamer vor, der im Systemprompt als ihr Gegenüber hinterlegt ist (etwa: wie sich beide kennengelernt haben) |
 | **Stimmprofil** (optional) | Zahlenreihen, die die Stimme des **Streamers** beschreiben - errechnet aus sechs Aufnahmen, die er beim Einrichten selbst spricht. **Die Aufnahmen selbst werden nicht gespeichert**, nur diese Zahlen. Sie sind biometrische Daten (DSGVO Art. 9). Zuschauer betrifft das Profil nie; ihre Stimmen werden geprüft, aber nicht festgehalten, siehe [unten](#die-stimmprüfung-bleibt-auf-dem-gerät). Zur Gegenprobe kommen Zahlenreihen fremder Stimmen aus einem offenen Korpus dazu |
-| **WebUI-Konto** (optional) | Das Konto des **Betreibers** für die Weboberfläche auf anderen Geräten im Heimnetz: Kontoname, das Passwort nur als scrypt-Hash mit Salz. Je angemeldetem Gerät eine Sitzung: der SHA-256 ihrer Kennung (nie die Kennung selbst), die Browserkennung (User-Agent, gekürzt), Zeitpunkt der Anmeldung und der letzten Nutzung. Bis das Konto angelegt ist, liegen Name und Passwort eines vorläufigen Admins im Klartext in einer Datei, die nur der eigene Benutzer lesen kann. Zuschauer betrifft das nie |
+| **WebUI-Konto** (optional) | Das Konto des **Betreibers** für die Weboberfläche auf anderen Geräten im Heimnetz: Kontoname, das Passwort nur als scrypt-Hash mit Salz. Je angemeldetem Gerät eine Sitzung: der SHA-256 ihrer Kennung (nie die Kennung selbst), Browser und System (etwa „Chrome · Windows“), Zeitpunkt der Anmeldung und der letzten Nutzung. Bis das Konto angelegt ist, liegen Name und Passwort eines vorläufigen Admins im Klartext in einer Datei, die nur der eigene Benutzer lesen kann. Zuschauer betrifft das nie |
 | **Sperrliste der Weboberfläche** (nur mit Reverse Proxy) | Netzadressen (eine IPv4-Adresse oder ein IPv6-Netz) von Geräten, die sich **von außen** mit falschem Passwort oder Schlüssel an der Weboberfläche anzumelden versuchten, mit Stufe und Zeitraum der Sperre; dazu Netze und ganze Länder, die der Betreiber von Hand sperrt, mit seiner Notiz. Das sind **mögliche Angreifer, keine Zuschauer**: Chatnutzer erreichen Remi AI über die Plattform und Streamer.bot, ihre IP-Adressen sieht der Server nie. Die Liste ist mit keinem Zuschauerprofil verknüpft |
 | **Gelöschte und umbenannte Personen** | Je Löschung oder Umbenennung der Zeitpunkt und eine gesalzene Kennung des Namens (bei einer Umbenennung beider Namen), nicht der Name selbst. Damit bringt ein älteres [Backup](#das-volle-backup) niemanden zurück, der inzwischen gelöscht wurde oder widersprochen hat. Nur solange eine Löschung oder ein Widerspruch noch nicht in allen Kopien angekommen ist, steht der Name im Klartext auf einer Merkliste |
 | **Gespeicherter Prompt** (nur auf Klick) | Die letzte Anfrage an das Haupt-Sprachmodell im Wortlaut, wenn der Betreiber sie zur Fehlersuche speichert - mit Verlauf und Profilauszügen, siehe [unten](#was-in-den-prompt-geht) |
@@ -298,7 +298,9 @@ Drei Dinge gelten dabei, und alle drei sind Bauart:
   „Löschen“ entfernt es, ohne dass Remi AI eine Kopie behält.
 
 Im Betrieb mit [Server und Client](#server-und-client) liegt das Profil beim
-Client und wird dort geprüft; der Server erfährt nur, ob die Stimme passt.
+Client und wird dort geprüft. Der Server erfährt nur das Ergebnis und, seit
+0.7.0.00053-alpha, den Prozentwert dazu, damit die Weboberfläche ihn zeigen kann.
+Profil, Zahlenreihen und Aufnahme schickt der Client dafür nicht.
 
 Der Widerspruchsweg der Zuschauer berührt das Profil nicht - es enthält keine
 Zuschauerdaten.
@@ -348,7 +350,7 @@ dann auf dem Server. Zwischen beiden geht verschlüsselt hin und her:
 
 | Weg | Was |
 | --- | --- |
-| Client → Server | der erkannte Text einer Äußerung, auch die Zwischenstände, und ob die Stimmprüfung passt. **Der aufgenommene Ton bleibt beim Client** |
+| Client → Server | der erkannte Text einer Äußerung, auch die Zwischenstände, dazu das Ergebnis der Stimmprüfung mit Prozentwert und ob Erkennung und Stimme bereit sind. **Der aufgenommene Ton bleibt beim Client** |
 | Browser → Server | Spricht der Betreiber im Browser, geht dagegen **der Ton des Mikrofons** an den Server und wird dort erkannt. Gespeichert wird er nicht, nur der erkannte Text wie bei jeder Runde |
 | Server → Client oder Browser | der Ton der Antwort, die Weboberfläche und die Konsolenausgabe des Servers. Für das Stimmprofil am Client dazu die Zahlenreihen der Gegenprobe |
 
@@ -770,8 +772,9 @@ Chat-Befehl dafür fehlt mit Absicht; der Betreiber löscht in der Weboberfläch
   vorher die Sperre aufheben: Mit dem Profil verschwindet auch sie, und schreibt
   die Person danach wieder im Chat, beginnt ein neues Profil ohne Sperre
 - **einzelne Tagebucheinträge, Anekdoten, Archivdateien und Moderationsvorgänge**
-- **nicht den laufenden Verlauf**: Dort lässt sich ein Eintrag nur berichtigen.
-  Sein Wortlaut verschwindet nach den [Fristen oben](#wie-lange)
+- **einzelne Einträge des laufenden Verlaufs**, seit 0.7.0.00053-alpha; vorher
+  ließen sie sich dort nur berichtigen. Für die vorige Fassung und die tägliche
+  Sicherung gelten die [Fristen oben](#wie-lange)
 
 ## Datensparsamkeit im Entwurf
 
@@ -780,7 +783,14 @@ weil es nie ankommt:
 
 - **Keine Plattform-Anbindung.** Der Server hat keine Zugangsdaten zu Twitch,
   YouTube oder Discord, keine Kanäle, keine Plattform-Schnittstelle. Er sieht
-  nur, was ein Client ihm schickt.
+  nur, was ein Client ihm schickt. Schreibt der Betreiber in der Weboberfläche,
+  gibt der Server die Nachricht an Streamer.bot weiter, und erst Streamer.bot
+  stellt sie mit dem dort angemeldeten Konto in den Twitch-Chat. Dafür kennt der
+  Server nur dessen Adresse und Passwort. Diese Verbindung ist in der Regel
+  unverschlüsselt und gehört deshalb ins eigene Netz; das Passwort selbst geht
+  nicht darüber, nur ein daraus errechneter Wert. Ohne eingetragenes Streamer.bot
+  erreicht die Nachricht den Twitch-Chat nicht; Remi AI verarbeitet sie wie jede
+  andere Chatnachricht.
 - **Keine Ausführungsrechte.** Moderationsaktionen werden vom Server
   vorgeschlagen und an den Client übergeben. Ausgeführt werden sie dort. Der
   Server könnte niemanden sperren, selbst wenn er wollte.

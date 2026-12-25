@@ -16,7 +16,7 @@ täglich im Live-Streaming, gebaut ist er [nicht nur dafür](#streaming-ist-der-
 > ist, wie es mit Zuschauerdaten umgeht und warum die Steuerungsebene so
 > entworfen wurde, wie sie entworfen wurde.
 
-**Stand:** 24.12.2026 · beschreibt Remi AI **0.7.0.00003-alpha**. Ältere
+**Stand:** 25.12.2026 · beschreibt Remi AI **0.7.0.00162-alpha**. Ältere
 Versionen können abweichen.
 
 ## Worum es hier geht
@@ -54,7 +54,8 @@ und Persona. Das Frontend liefert nur Ereignisse und führt Aktionen aus.
 ```
 
 Der Server selbst hat **keine Plattform-Anbindung** - keine Kanäle, keine
-Zugangsdaten, keine Schnittstelle zu Twitch, YouTube oder Discord.
+Zugangsdaten, keine Schnittstelle zu Twitch, YouTube oder Discord. Auch was der
+Betreiber selbst in der Weboberfläche schreibt, geht über den Client in den Chat.
 Moderationsaktionen wandern über eine Warteschlange zum Client, der sie ausführt
 und quittiert. Der Server könnte niemanden sperren, selbst wenn er wollte.
 

@@ -21,7 +21,7 @@ Twelve categories, by default all held locally as files on the operator's machin
 | **Community knowledge** | Facts about the community as a whole, not attributed to any person |
 | **Invented past** | The persona's backstory: anecdotes the agent invented and marked as such itself, so as not to contradict itself later. They concern the character, not the viewers - the only person who usually appears in them is the streamer, who is set in the system prompt as her counterpart (for instance: how the two met) |
 | **Voice profile** (optional) | Number series describing the **streamer's** voice - computed from six recordings they speak themselves during setup. **The recordings themselves are not stored**, only these numbers. They are biometric data (GDPR Art. 9). The profile never concerns viewers; their voices are checked but not kept, see [below](#the-voice-check-stays-on-the-device). The counter-check adds number series of foreign voices from an open corpus |
-| **WebUI account** (optional) | The **operator's** account for the web interface on other devices in the home network: account name, the password only as a salted scrypt hash. One session per signed-in device: the SHA-256 of its identifier (never the identifier itself), the browser identification (user agent, shortened), time of sign-in and of last use. Until the account exists, name and password of a temporary admin sit in plain text in a file only your own user can read. Viewers are never affected |
+| **WebUI account** (optional) | The **operator's** account for the web interface on other devices in the home network: account name, the password only as a salted scrypt hash. One session per signed-in device: the SHA-256 of its identifier (never the identifier itself), browser and system (such as “Chrome · Windows”), time of sign-in and of last use. Until the account exists, name and password of a temporary admin sit in plain text in a file only your own user can read. Viewers are never affected |
 | **Web interface ban list** (reverse proxy only) | Network addresses (an IPv4 address or an IPv6 network) of devices that tried to sign in to the web interface **from outside** with a wrong password or key, with level and period of the lock; plus networks and whole countries the operator bans by hand, with the operator's note. These are **potential attackers, not viewers**: chat users reach Remi AI through the platform and Streamer.bot, the server never sees their IP addresses. The list is linked to no viewer profile |
 | **Deleted and renamed persons** | Per deletion or rename the time and a salted identifier of the name (of both names for a rename), not the name itself. This keeps an older [backup](#the-full-backup) from bringing back anyone who has since been deleted or has objected. Only while a deletion or objection has not yet reached all copies does the name sit in plain text on a reminder list |
 | **Saved prompt** (only on click) | The last request to the main language model verbatim, if the operator saves it for troubleshooting - with history and profile excerpts, see [below](#what-goes-into-the-prompt) |
@@ -288,7 +288,9 @@ Three things hold, and all three are by design:
   "Delete" removes it without Remi AI keeping a copy.
 
 When running as [server and client](#server-and-client), the profile sits on the
-client and is checked there; the server only learns whether the voice matches.
+client and is checked there. The server only learns the result and, since
+0.7.0.00053-alpha, its percentage, so that the web interface can show it. The
+client does not send the profile, number series or recording for this.
 
 The viewers' way to object does not touch the profile - it contains no viewer
 data.
@@ -336,7 +338,7 @@ server. Between the two, encrypted:
 
 | Path | What |
 | --- | --- |
-| Client → server | the recognised text of an utterance, interim results included, and whether the voice check passes. **The recorded audio stays with the client** |
+| Client → server | the recognised text of an utterance, interim results included, plus the result of the voice check with its percentage and whether recognition and voice are ready. **The recorded audio stays with the client** |
 | Browser → server | if the operator speaks in the browser, however, **the microphone's audio** goes to the server and is recognised there. It is not stored, only the recognised text as in every round |
 | Server → client or browser | the audio of the reply, the web interface and the server's console output. For the voice profile on the client also the number series of the counter-check |
 
@@ -739,8 +741,9 @@ deliberately no chat command for it; the operator deletes in the web interface:
   first have to lift the lock: it disappears with the profile, and if the person
   writes in chat again afterwards, a new profile begins without a lock
 - **individual diary entries, anecdotes, archive files and moderation records**
-- **not the running history**: an entry there can only be corrected. Its verbatim
-  text disappears after the [periods above](#for-how-long)
+- **individual entries of the running history**, since 0.7.0.00053-alpha; before
+  that they could only be corrected there. The previous version and the daily
+  backup follow the [periods above](#for-how-long)
 
 ## Data minimisation by design
 
@@ -749,7 +752,13 @@ arrive:
 
 - **No platform integration.** The server holds no credentials for Twitch,
   YouTube or Discord, no channels, no platform interface. It sees only what a
-  client sends it.
+  client sends it. When the operator writes in the web interface, the server hands
+  the message to Streamer.bot, and only Streamer.bot posts it to the Twitch chat,
+  using the account signed in there. For this the server knows nothing but its
+  address and password. This connection is usually unencrypted and therefore
+  belongs in your own network; the password itself does not travel over it, only
+  a value derived from it. Without Streamer.bot set up, the message does not
+  reach the Twitch chat; Remi AI processes it like any other chat message.
 - **No execution rights.** Moderation actions are proposed by the server and
   handed to the client. They are carried out there. The server could not ban
   anyone even if it wanted to.
