@@ -1,4 +1,4 @@
-# Remi AI — Concept Paper
+# Remi AI — Whitepaper
 
 [Deutsch](README.md) | [English (Here)] | [Documentation](docs/index.md)
 

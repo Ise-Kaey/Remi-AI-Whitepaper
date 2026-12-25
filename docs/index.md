@@ -5,7 +5,7 @@
 ---
 
 Diese Dokumentation beschreibt den Aufbau von **Remi AI**, einem sozialen
-KI-Agenten mit Stimme und Gedächtnis. Sie ist als Konzeptpapier gedacht:
+KI-Agenten mit Stimme und Gedächtnis. Sie ist als Whitepaper gedacht:
 Sie erklärt Entwurfsentscheidungen und ihren Hintergrund, nicht die Bedienung.
 Die Implementierung ist Closed Alpha und nicht Teil dieses Repositories.
 
