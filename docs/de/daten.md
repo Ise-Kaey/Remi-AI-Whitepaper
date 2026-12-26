@@ -10,13 +10,14 @@ verlässt.
 
 ## Was gespeichert wird
 
-Zwölf Kategorien, in der Vorgabe alle lokal als Dateien auf der Maschine des
+Dreizehn Kategorien, in der Vorgabe alle lokal als Dateien auf der Maschine des
 Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 
 | Kategorie | Inhalt |
 | --- | --- |
 | **Gesprächsverlauf** | Was gesagt und geantwortet wurde, mit Absender und Zeitpunkt. Sprache und Chat teilen sich einen Verlauf |
 | **Tagebuch** | Die verdichtete Fassung älterer Gesprächsabschnitte: eine kurze Erzählung aus Sicht des Agenten, dazu Stichpunkte - Themen, Stimmung, was offen blieb und was davon seither erledigt ist. **Stark verdichtet:** ein Abschnitt von bis zu rund 50 000 Wortbestandteilen wird zu einigen hundert, Einzelheiten wie Vorlieben gehen dabei unter. Wer im Gespräch vorkam, kann darin unter seinem Anzeigenamen genannt sein |
+| **Privates Gespräch 1:1** (nur wenn genutzt) | Was der **Betreiber** unter vier Augen mit dem Agenten schreibt oder spricht, mit eigenem Verlauf, Tagebuch und Archiv, getrennt vom öffentlichen Gespräch. Zuschauer schreiben dort nicht mit, können darin aber vorkommen, siehe [unten](#das-private-gespräch-des-betreibers) |
 | **Zuschauerprofile** | Anzeigename, bevorzugte Anrede, hinterlegtes Geschlecht, optional Geburtstag, die gewünschte Sprache der Anrede, der Zeitpunkt der letzten Nachricht, dazu kategorisierte Merkmale („mag Katzen"), ein Freitextfeld und eine Einstufung der Person durch den Agenten (etwa *vertraut*, *fremd*, *skeptisch*). Dazu drei **Zeitstempel**: wann jemand zum ersten Mal auftrat, wann er zuletzt begrüßt wurde und wann zuletzt zum Geburtstag gratuliert wurde |
 | **Moderationsvorgänge** | Verstöße mit Zeitpunkt, Grund und ausgelöster Maßnahme, dazu eine Eskalationsstufe und der Zeitpunkt, zu dem sie zuletzt geändert wurde |
 | **Gemeinschaftswissen** | Fakten über die Community als Ganzes, nicht einer Person zugeordnet |
@@ -58,6 +59,9 @@ Wunsch eine Datenbankdatei (SQLite) oder ein Datenbankserver:
   wer ihn betreibt. Steht er bei einem Hoster, haben die Daten das Gerät
   verlassen.
 
+Das private Gespräch 1:1 liegt bei jeder Ablage in einer eigenen Datei auf dem
+Rechner, auf dem Remi AI läuft, nie auf einem eigenen Datenbankserver.
+
 **Zu jeder Ablage gehören Kopien.** Von jeder Datei bleibt die vorige Fassung,
 von einer Datenbank eine tägliche Sicherung. Nach einem Wechsel der Ablage oder
 dem Einspielen eines Backups bleibt der alte Bestand eine Zeit lang liegen,
@@ -69,6 +73,7 @@ siehe [Wie lange](#wie-lange). Das Stimmprofil ist davon ausgenommen.
 | --- | --- |
 | Gesprächsverlauf | bis zu einem einstellbaren Umfang. Ist er erreicht, wird der ältere Teil zu einem Tagebucheintrag verdichtet und aus dem Verlauf genommen; der Wortlaut liegt danach im Archiv, bis Verlauf und Archiv zusammen einen einstellbaren Gesamtumfang überschreiten, mindestens aber eine Frist (Vorgabe 14 Tage), und wird dann gelöscht, das Älteste zuerst. In der Vorgabe ist der Gesamtumfang so groß wie der Verlauf selbst: nach der Frist bleibt dann höchstens so viel Wortlaut im Archiv, wie zusammen mit dem Verlauf in diesen Umfang passt. Wird Remi AI länger nicht benutzt, bleibt dieser Rest auch über die Frist hinaus liegen, bis der Verlauf wieder wächst |
 | Tagebuch | unbefristet. Einträge, die älter als eine Woche sind (einstellbar), werden zu einem Rückblick zusammengefasst; die ersetzten Einträge liegen eine Frist im Archiv und werden dann gelöscht, der Rückblick bleibt |
+| Privates Gespräch 1:1 | dieselben Fristen wie Gesprächsverlauf und Tagebuch. „Gespräch leeren“ in der Weboberfläche löscht alles auf einmal, samt der täglichen Sicherung und dem Bestand von vor einem eingespielten Backup |
 | Zuschauerprofile | unbefristet, bis der Betreiber löscht oder die betroffene Person widerspricht. Geht ein Name an jemand anderen, wird das Profil des Vorgängers beiseitegelegt und **nach 180 Tagen gelöscht**, wenn er es nicht zurückholt (siehe [Widerspruch](#widerspruch)) |
 | Moderationsvorgänge | die Eskalationsstufe sinkt zeitgesteuert von selbst; die Vorgänge selbst bleiben |
 | Gemeinschaftswissen | unbefristet |
@@ -219,11 +224,11 @@ Vertraulichkeitsabwägung trifft, sollte sie einzeln ansehen:
 | **Erfundene Vergangenheit** | eine **Anekdote, die der Agent selbst erfunden und als solche ausgezeichnet hat** - aus der Hintergrundgeschichte der Persona. Als Person kommt darin in der Regel nur der Streamer vor | aus |
 | **Erledigt-Prüfung** | nach **jeder Antwort**, solange im jüngsten Tagebucheintrag etwas offen ist: die offenen Punkte und der letzte Wortwechsel - die Nachricht samt Absender und die Antwort darauf | an, sobald die Gedächtnispflege läuft |
 | **Unterbrechen** | während der Agent spricht und jemand dazwischenredet: das Gesagte des Agenten, der Zwischenstand der Erkennung und ein Auszug des Verlaufs | aus |
-| **Erinnerung aus dem Archiv** | bei **jeder Anfrage** die Nachricht (in Voice schon der Zwischenstand der Erkennung) und das Verzeichnis des Archivs - Zeiten, Themen, Beteiligte. Bezieht sich die Frage auf früher, dazu **Auszüge aus dem archivierten Wortlaut** | aus |
+| **Erinnerung aus dem Archiv** | bei **jeder Anfrage** die Nachricht (in Voice schon der Zwischenstand der Erkennung) und das Verzeichnis des Archivs - Zeiten, Themen, Beteiligte. Bezieht sich die Frage auf früher, dazu **Auszüge aus dem archivierten Wortlaut**, bei einer Frage im [privaten Gespräch](#das-private-gespräch-des-betreibers) auch aus dem Verlauf, der noch nicht im Archiv liegt | aus |
 
 **Die Erinnerung liest den Wortlaut, das Haupt-Sprachmodell nicht.** Seit
 0.6.7.01386-alpha kann die Gedächtnispflege im Archiv nachsehen, wenn jemand
-nach Früherem fragt. Den archivierten Wortlaut liest dabei nur sie; an das
+nach Früherem fragt. Die Auszüge liest dabei nur sie; an das
 Haupt-Sprachmodell geht eine kurze Zusammenfassung, für diese eine Antwort,
 und sie wird nicht in den Verlauf geschrieben. Läuft die Gedächtnispflege auf
 einem Endpunkt, sieht dessen Betreiber die Auszüge im Wortlaut.
@@ -271,6 +276,36 @@ sie zu sprechen, geht dieselbe Nachricht mit dem vollen Kontext an das
 Haupt-Sprachmodell, wie bei einer Chatnachricht. Neue Empfänger kommen nicht
 hinzu, und gespeichert wird nur die Antwort des Agenten, wie jede andere. In der
 Vorgabe schweigt er nach zwei Meldungen ohne Antwort, bis wieder jemand schreibt.
+
+### Das private Gespräch des Betreibers
+
+Seit 0.7.0.00266-alpha kann der Betreiber mit dem Agenten unter vier Augen
+schreiben, seit 0.7.0.00367-alpha auch sprechen. Für die Zuschauer zählt dabei,
+in welche Richtung etwas fließt:
+
+- **Aus dem öffentlichen Gespräch wird gelesen.** Damit der Agent weiß, wovon die
+  Rede ist, bekommt er das Tagebuch, die letzten 20 Zeilen des öffentlichen Chats
+  und, was die Erinnerung heraussucht, dazu Profile und Gemeinschaftswissen. Was
+  der Betreiber dort über jemanden bespricht, kann also auf dessen Nachrichten
+  aufbauen und steht danach im privaten Verlauf.
+- **Zurück fließt nur die Stimmung.** Der öffentliche Agent erfährt nichts aus dem
+  privaten Gespräch, bis auf seinen eigenen Zustand, je Wert höchstens ein
+  einzelnes Wort. Profile, Einstufungen und Gemeinschaftswissen ändern sich
+  dadurch nicht, Moderationsbefehle werden dort nicht ausgeführt, und an die
+  Chat-Plattform geht nichts.
+- **An die Anbieter geht es wie jedes andere Gespräch.** Laufen Sprachmodell,
+  Gedächtnispflege, Erkennung oder Stimme als Dienst, bekommen sie, was sie für
+  ihre Aufgabe brauchen. „Privat“ heißt getrennt vom Stream, nicht getrennt vom
+  Anbieter.
+- **Sehen kann es jeder, der an der Weboberfläche angemeldet ist.** Eigene Konten
+  je Person gibt es nicht. In den Betriebsprotokollen und in der Anzeige der
+  letzten Anfrage steht nichts daraus.
+
+Während eines Streams geht alles Gesprochene an das öffentliche Gespräch; privat
+schreiben kann der Betreiber auch dann. Vom Beginn des Streams weiß Remi AI
+allerdings nur, wenn die Chat-Anbindung ihn meldet. **Ein Widerspruch erreicht das
+private Gespräch nicht**, siehe
+[unten](#verlauf-tagebuch-und-erfundene-vergangenheit-bleiben-unberührt).
 
 ### Die Stimmprüfung bleibt auf dem Gerät
 
@@ -322,7 +357,8 @@ außerdem **einmal** drei feste Sätze dorthin, nach Rückfrage.
 Seit 0.6.8.01331 lässt sich die Weboberfläche auch von einem anderen Gerät im
 Heimnetz öffnen, **nur mit Anmeldung** und über HTTPS (oder über einen
 Reverse-Proxy des Betreibers). Wer angemeldet ist, sieht dasselbe wie am
-Rechner selbst: Chattexte, was der Agent hört und spricht, den Atlas mit
+Rechner selbst: Chattexte, auch die des privaten Gesprächs, was der Agent hört
+und spricht, den Atlas mit
 Zuschauerprofilen und Moderationsgründen, die Einstellungen. Diese Daten
 verlassen damit den Rechner - aber nur zu einem Gerät, das der Betreiber mit
 seinem eigenen Konto angemeldet hat. Auf dem Rechner selbst geht die
@@ -368,7 +404,8 @@ in die Auftragsverarbeitung.
 
 Seit 0.6.8.03364-alpha kann der Betreiber alles, was sich nicht neu laden lässt,
 in eine Datei schreiben: Einstellungen, Zugangsdaten, Persona und das ganze
-Gedächtnis - Profile, Verlauf, Tagebuch, Archive, Moderationsvorgänge,
+Gedächtnis - Profile, Verlauf, Tagebuch, Archive, das private Gespräch,
+Moderationsvorgänge,
 Sperrliste und das Stimmprofil, also auch **biometrische Daten**.
 
 - **Verschlüsselt:** AES-256-GCM, der Schlüssel entsteht aus einem Passwort, das
@@ -515,7 +552,8 @@ aber laufend und in Ausschnitten. Das ist keine Nebenwirkung, sondern der
 Mechanismus, durch den der Agent sich überhaupt an Leute erinnert.
 
 **Der Betreiber kann es nachlesen.** Die Weboberfläche zeigt die letzte Anfrage
-im Wortlaut, je eine aus Sprache und Chat, gehalten nur im Arbeitsspeicher. Erst
+im Wortlaut, je eine aus Sprache und Chat, gehalten nur im Arbeitsspeicher; das
+private Gespräch zeigt sie dort nicht. Erst
 wenn er sie speichert, entsteht eine Datei - mit allem, was oben steht.
 
 Wer das nicht möchte, kann das Sprachmodell auf einen selbst betriebenen
@@ -708,6 +746,10 @@ Verlauf, nur älter, und aus demselben Grund systemrelevant: herausgenommene
 Zeilen ließen die übrigen ohne Bezug. Sein Verzeichnis nennt je Abschnitt
 Zeit, Themen und Beteiligte; eine Zeile darin lebt und stirbt mit ihrer
 Datei.
+
+**Das private Gespräch 1:1 erreicht er ebenso wenig.** Kommt darin jemand vor,
+steht das im Verlauf, im Tagebuch oder im Archiv des Betreibers, und dort gilt
+dasselbe wie hier. Ganz löschen kann es der Betreiber mit „Gespräch leeren“.
 
 **Der Widerspruch erreicht das Tagebuch nicht, und ebenso wenig die erfundene
 Vergangenheit.** Er gilt dem, was der Agent im Chat über eine Person

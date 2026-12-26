@@ -9,13 +9,14 @@ data that is, how long it stays, and what of it leaves the machine.
 
 ## What is stored
 
-Twelve categories, by default all held locally as files on the operator's machine
+Thirteen categories, by default all held locally as files on the operator's machine
 (see [Where the data lives](#where-the-data-lives)):
 
 | Category | Contents |
 | --- | --- |
 | **Conversation history** | What was said and answered, with sender and time. Voice and chat share one history |
 | **Diary** | The condensed version of older conversation segments: a short narrative from the agent's point of view, plus key points - topics, mood, what remained open and which of it has been settled since. **Heavily condensed:** a segment of up to around 50,000 word fragments becomes a few hundred, and details such as preferences are lost on the way. Whoever came up in the conversation may be named in it by their display name |
+| **Private conversation 1:1** (only if used) | What the **operator** writes or says to the agent in private, with a history, diary and archive of its own, separate from the public conversation. Viewers do not take part in it but can be mentioned, see [below](#the-operators-private-conversation) |
 | **Viewer profiles** | Display name, preferred form of address, recorded gender, optionally a birthday, the language they wish to be addressed in, the time of their last message, plus categorised traits ("likes cats"), a free-text field, and the agent's standing assessment of the person (such as *trusted*, *stranger*, *sceptical*). Plus three **timestamps**: when someone first appeared, when they were last greeted, and when they were last wished a happy birthday |
 | **Moderation records** | Infractions with time, reason and the measure taken, plus an escalation level and the time it last changed |
 | **Community knowledge** | Facts about the community as a whole, not attributed to any person |
@@ -54,6 +55,9 @@ database file (SQLite) or a database server:
   Access, encryption and backups are up to whoever runs it. If it sits with a
   hosting provider, the data has left the device.
 
+With every storage the private conversation 1:1 sits in a file of its own on the
+computer Remi AI runs on, never on a database server of the operator's own.
+
 **Every storage comes with copies.** Of each file the previous version stays, of a
 database a daily backup. After switching the storage or importing a backup, the
 old data stays for a while, see [For how long](#for-how-long). The voice profile
@@ -65,6 +69,7 @@ is exempt from this.
 | --- | --- |
 | Conversation history | up to a configurable volume. Once it is reached, the older part is condensed into a diary entry and taken out of the history; the verbatim text then stays in an archive until history and archive together exceed a configurable total volume, but at least for a period (default 14 days), and is then deleted, oldest first. By default the total volume equals the history itself: after the period, at most as much verbatim text stays in the archive as fits into this volume together with the history. If Remi AI is not used for a while, this remainder stays beyond the period until the history grows again |
 | Diary | indefinite. Entries older than a week (configurable) are combined into a retrospective; the replaced entries stay in an archive for a period and are then deleted, the retrospective remains |
+| Private conversation 1:1 | the same periods as conversation history and diary. “Clear conversation” in the web interface deletes everything at once, including the daily backup and the data from before an imported backup |
 | Viewer profiles | indefinite, until the operator deletes or the person concerned objects. If a name passes to someone else, the predecessor's profile is set aside and **deleted after 180 days** unless they take it back (see [Objecting](#objecting)) |
 | Moderation records | the escalation level decays automatically over time; the records themselves remain |
 | Community knowledge | indefinite |
@@ -211,11 +216,11 @@ should look at them separately:
 | **Invented past** | an **anecdote the agent invented and marked as such itself** - from the persona's backstory. The only person who usually appears in it is the streamer | off |
 | **Settled check** | after **every reply**, as long as something is open in the newest diary entry: the open points and the last exchange - the message with its sender and the reply to it | on, once memory maintenance runs |
 | **Interrupting** | while the agent speaks and someone talks in between: what the agent has said, the interim recognition result and an excerpt of the history | off |
-| **Memory from the archive** | with **every request** the message (in voice already the interim recognition result) and the archive index - times, topics, people. If the question refers to something earlier, also **excerpts of the archived verbatim text** | off |
+| **Memory from the archive** | with **every request** the message (in voice already the interim recognition result) and the archive index - times, topics, people. If the question refers to something earlier, also **excerpts of the archived verbatim text**, and for a question in the [private conversation](#the-operators-private-conversation) also of the history that is not in the archive yet | off |
 
 **Memory reads the verbatim text, the main language model does not.** Since
 0.6.7.01386-alpha memory maintenance can look into the archive when someone
-asks about something earlier. Only it reads the archived verbatim text; the
+asks about something earlier. Only it reads the excerpts; the
 main language model gets a short summary, for this one reply, and it is not
 written into the history. If memory maintenance runs on an endpoint, its
 operator sees the excerpts verbatim.
@@ -262,6 +267,34 @@ speak, the same message goes to the main language model with the full context,
 as for a chat message. No new recipients are added, and only the agent's reply
 is stored, like any other. By default it stays quiet after two messages without a reply,
 until someone writes again.
+
+### The operator's private conversation
+
+Since 0.7.0.00266-alpha the operator can write with the agent in private, since
+0.7.0.00367-alpha also speak with it. What matters for viewers is the direction in
+which something flows:
+
+- **The public conversation is read.** So that the agent knows what is being talked
+  about, it receives the diary, the last 20 lines of the public chat and whatever
+  memory finds, plus profiles and community knowledge. What the operator discusses
+  about someone there can therefore build on that person's messages and is then
+  part of the private history.
+- **Only the mood flows back.** The public agent learns nothing from the private
+  conversation except its own state, at most a single word per value. Profiles,
+  assessments and community knowledge do not change because of it, moderation
+  commands are not carried out there, and nothing goes to the chat platform.
+- **It goes to the providers like any other conversation.** If the language model,
+  memory maintenance, recognition or voice run as a service, they receive what they
+  need for their task. "Private" means separate from the stream, not separate from
+  the provider.
+- **Anyone signed in to the web interface can see it.** There are no accounts of
+  their own per person. Nothing of it appears in the operational logs or in the
+  display of the last request.
+
+During a stream everything spoken goes to the public conversation; the operator can
+still write in private then. Remi AI only knows that the stream has started if the
+chat integration reports it, though. **An objection does not reach the private
+conversation**, see [below](#history-diary-and-invented-past-are-left-untouched).
 
 ### The voice check stays on the device
 
@@ -312,7 +345,8 @@ asking.
 Since 0.6.8.01331 the web interface can also be opened from another device in
 the home network, **only with sign-in** and over HTTPS (or through the
 operator's reverse proxy). Whoever is signed in sees the same as on the
-computer itself: chat texts, what the agent hears and speaks, the atlas with
+computer itself: chat texts, those of the private conversation included, what the
+agent hears and speaks, the atlas with
 viewer profiles and moderation reasons, the settings. This data therefore
 leaves the computer - but only to a device the operator signed in with their
 own account. On the computer itself the interface keeps working without a
@@ -356,8 +390,8 @@ then belongs among the processors.
 
 Since 0.6.8.03364-alpha the operator can write everything that cannot be downloaded
 again into one file: settings, access keys, persona and the entire memory -
-profiles, history, diary, archives, moderation records, ban list and the voice
-profile, and therefore **biometric data** too.
+profiles, history, diary, archives, the private conversation, moderation records,
+ban list and the voice profile, and therefore **biometric data** too.
 
 - **Encrypted:** AES-256-GCM, the key is derived from a password the operator
   chooses. Without the password not even the contents list is visible.
@@ -500,7 +534,8 @@ continuously and in excerpts. This is not a side effect but the mechanism by
 which the agent remembers people at all.
 
 **The operator can read it.** The web interface shows the last request verbatim, one
-each from voice and chat, held in memory only. Only when they save it does a file
+each from voice and chat, held in memory only; it does not show the private
+conversation. Only when they save it does a file
 arise - with everything listed above.
 
 Anyone who does not want that can point the language model at a self-hosted
@@ -682,6 +717,10 @@ and with it whoever is named in it.
 history, only older, and system-relevant for the same reason: lines taken
 out would leave the rest without reference. Its index names time, topics and
 people per section; a line in it lives and dies with its file.
+
+**Nor does it reach the private conversation 1:1.** If someone is mentioned there,
+it is in the operator's history, diary or archive, and the same applies as here.
+The operator can delete all of it with “Clear conversation”.
 
 **Objecting does not reach the diary, nor the invented past.** It applies to
 what the agent has *accumulated* about a person in chat - preferences, traits,
