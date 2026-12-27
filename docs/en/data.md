@@ -22,6 +22,7 @@ Thirteen categories, by default all held locally as files on the operator's mach
 | **Community knowledge** | Facts about the community as a whole, not attributed to any person |
 | **Invented past** | The persona's backstory: anecdotes the agent invented and marked as such itself, so as not to contradict itself later. They concern the character, not the viewers - the only person who usually appears in them is the streamer, who is set in the system prompt as her counterpart (for instance: how the two met) |
 | **Voice profile** (optional) | Number series describing the **streamer's** voice - computed from six recordings they speak themselves during setup. **The recordings themselves are not stored**, only these numbers. They are biometric data (GDPR Art. 9). The profile never concerns viewers; their voices are checked but not kept, see [below](#the-voice-check-stays-on-the-device). The counter-check adds number series of foreign voices from an open corpus |
+| **Your own voice for speech output** (optional) | A short recording (3 to 30 seconds) with its transcript that the local speech output imitates, if the **operator** uploads or generates one. Of an uploaded recording only the sound is stored, details in the file such as a name or program are not. If a real person speaks in it, it is that person's personal data, and the operator needs their permission; Remi AI cannot check that. The recording stays on the computer |
 | **WebUI account** (optional) | The **operator's** account for the web interface on other devices in the home network: account name, the password only as a salted scrypt hash. One session per signed-in device: the SHA-256 of its identifier (never the identifier itself), browser and system (such as “Chrome · Windows”), time of sign-in and of last use. Until the account exists, name and password of a temporary admin sit in plain text in a file only your own user can read. Viewers are never affected |
 | **Web interface ban list** (reverse proxy only) | Network addresses (an IPv4 address or an IPv6 network) of devices that tried to sign in to the web interface **from outside** with a wrong password or key, with level and period of the lock; plus networks and whole countries the operator bans by hand, with the operator's note. These are **potential attackers, not viewers**: chat users reach Remi AI through the platform and Streamer.bot, the server never sees their IP addresses. The list is linked to no viewer profile |
 | **Deleted and renamed persons** | Per deletion or rename the time and a salted identifier of the name (of both names for a rename), not the name itself. This keeps an older [backup](#the-full-backup) from bringing back anyone who has since been deleted or has objected. Only while a deletion or objection has not yet reached all copies does the name sit in plain text on a reminder list |
@@ -75,6 +76,7 @@ is exempt from this.
 | Community knowledge | indefinite |
 | Invented past | indefinite |
 | Voice profile | until the streamer deletes it in the web interface. There are **no automatic backup copies**: deleting removes it from the computer completely. If the operator created a [full backup](#the-full-backup) before, it is still in there, encrypted |
+| Your own voice for speech output | until the operator deletes it in the web interface. It is also contained in every [full backup](#the-full-backup) created afterwards |
 | Deleted and renamed persons | indefinite, without names. A name disappears from the reminder list once all copies are cleaned |
 | Saved prompt | like the operational logs: a fixed period (default 14 days); older files are deleted at startup. Before 0.7.0.00003-alpha it stayed until the operator deleted it by hand |
 | Copies | the previous version until the next change, the daily backup until the next one. The data from before a storage switch or an imported backup for seven days; the settings and persona files replaced in the process for the last three times |
@@ -391,7 +393,7 @@ then belongs among the processors.
 Since 0.6.8.03364-alpha the operator can write everything that cannot be downloaded
 again into one file: settings, access keys, persona and the entire memory -
 profiles, history, diary, archives, the private conversation, moderation records,
-ban list and the voice profile, and therefore **biometric data** too.
+ban list, own voices and the voice profile, and therefore **biometric data** too.
 
 - **Encrypted:** AES-256-GCM, the key is derived from a password the operator
   chooses. Without the password not even the contents list is visible.
@@ -588,10 +590,10 @@ even by the model. Only the operator can lift the lock, in the web interface, pe
 field and after a confirmation; it never lapses by itself.
 
 **It also applies to the copies Remi AI makes itself.** The backup is rewritten right
-away, old data from before a storage switch is deleted. If that is not possible at
+away, old data from before a storage switch is deleted, and so are damaged profile
+files and databases that Remi AI has set aside (since 0.7.0.00597-alpha). If that is not possible at
 the moment, Remi AI catches up, at the latest at the next start with access to the
-data. **Not reached** are copies the operator made, full backups, damaged files set
-aside, and the backups and logs of a database server of their own.
+data. **Not reached** are copies the operator made, full backups, and the backups and logs of a database server of their own.
 
 **What is retained, and why.** The objection is not complete. This is the most
 important qualification on this page, so it is broken down in full:

@@ -16,7 +16,7 @@ täglich im Live-Streaming, gebaut ist er [nicht nur dafür](#streaming-ist-der-
 > ist, wie es mit Zuschauerdaten umgeht und warum die Steuerungsebene so
 > entworfen wurde, wie sie entworfen wurde.
 
-**Stand:** 26.12.2026 · beschreibt Remi AI **0.7.0.00480-alpha**. Ältere
+**Stand:** 27.12.2026 · beschreibt Remi AI **0.7.0.00702-alpha**. Ältere
 Versionen können abweichen.
 
 ## Worum es hier geht

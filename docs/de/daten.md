@@ -23,6 +23,7 @@ Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 | **Gemeinschaftswissen** | Fakten über die Community als Ganzes, nicht einer Person zugeordnet |
 | **Erfundene Vergangenheit** | Die Hintergrundgeschichte der Persona: Anekdoten, die der Agent selbst erfunden und als solche ausgezeichnet hat, damit er sich später nicht widerspricht. Sie betreffen die Figur, nicht die Zuschauer - als Person kommt darin in der Regel nur der Streamer vor, der im Systemprompt als ihr Gegenüber hinterlegt ist (etwa: wie sich beide kennengelernt haben) |
 | **Stimmprofil** (optional) | Zahlenreihen, die die Stimme des **Streamers** beschreiben - errechnet aus sechs Aufnahmen, die er beim Einrichten selbst spricht. **Die Aufnahmen selbst werden nicht gespeichert**, nur diese Zahlen. Sie sind biometrische Daten (DSGVO Art. 9). Zuschauer betrifft das Profil nie; ihre Stimmen werden geprüft, aber nicht festgehalten, siehe [unten](#die-stimmprüfung-bleibt-auf-dem-gerät). Zur Gegenprobe kommen Zahlenreihen fremder Stimmen aus einem offenen Korpus dazu |
+| **Eigene Stimme der Sprachausgabe** (optional) | Eine kurze Aufnahme (3 bis 30 Sekunden) samt Wortlaut, nach der die lokale Sprachausgabe klingt, wenn der **Betreiber** eine hochlädt oder erzeugt. Von einer hochgeladenen Aufnahme wird nur der Ton abgelegt, Angaben in der Datei wie Name oder Programm nicht. Spricht darin eine echte Person, sind es deren personenbezogene Daten, und der Betreiber braucht ihre Erlaubnis; prüfen kann Remi AI das nicht. Die Aufnahme bleibt auf dem Rechner |
 | **WebUI-Konto** (optional) | Das Konto des **Betreibers** für die Weboberfläche auf anderen Geräten im Heimnetz: Kontoname, das Passwort nur als scrypt-Hash mit Salz. Je angemeldetem Gerät eine Sitzung: der SHA-256 ihrer Kennung (nie die Kennung selbst), Browser und System (etwa „Chrome · Windows“), Zeitpunkt der Anmeldung und der letzten Nutzung. Bis das Konto angelegt ist, liegen Name und Passwort eines vorläufigen Admins im Klartext in einer Datei, die nur der eigene Benutzer lesen kann. Zuschauer betrifft das nie |
 | **Sperrliste der Weboberfläche** (nur mit Reverse Proxy) | Netzadressen (eine IPv4-Adresse oder ein IPv6-Netz) von Geräten, die sich **von außen** mit falschem Passwort oder Schlüssel an der Weboberfläche anzumelden versuchten, mit Stufe und Zeitraum der Sperre; dazu Netze und ganze Länder, die der Betreiber von Hand sperrt, mit seiner Notiz. Das sind **mögliche Angreifer, keine Zuschauer**: Chatnutzer erreichen Remi AI über die Plattform und Streamer.bot, ihre IP-Adressen sieht der Server nie. Die Liste ist mit keinem Zuschauerprofil verknüpft |
 | **Gelöschte und umbenannte Personen** | Je Löschung oder Umbenennung der Zeitpunkt und eine gesalzene Kennung des Namens (bei einer Umbenennung beider Namen), nicht der Name selbst. Damit bringt ein älteres [Backup](#das-volle-backup) niemanden zurück, der inzwischen gelöscht wurde oder widersprochen hat. Nur solange eine Löschung oder ein Widerspruch noch nicht in allen Kopien angekommen ist, steht der Name im Klartext auf einer Merkliste |
@@ -79,6 +80,7 @@ siehe [Wie lange](#wie-lange). Das Stimmprofil ist davon ausgenommen.
 | Gemeinschaftswissen | unbefristet |
 | Erfundene Vergangenheit | unbefristet |
 | Stimmprofil | bis der Streamer es in der Weboberfläche löscht. Es gibt **keine automatischen Sicherungskopien**: Löschen entfernt es vom Rechner vollständig. Hat der Betreiber vorher ein [volles Backup](#das-volle-backup) erstellt, steht es dort noch darin, verschlüsselt |
+| Eigene Stimme der Sprachausgabe | bis der Betreiber sie in der Weboberfläche löscht. Sie steckt auch in jedem [vollen Backup](#das-volle-backup), das er danach erstellt hat |
 | Gelöschte und umbenannte Personen | unbefristet, ohne Namen. Von der Merkliste verschwindet ein Name, sobald alle Kopien bereinigt sind |
 | Gespeicherter Prompt | wie die Betriebsprotokolle: feste Frist (Vorgabe 14 Tage), ältere Dateien werden beim Start gelöscht. Vor 0.7.0.00003-alpha blieb er liegen, bis der Betreiber ihn von Hand löschte |
 | Kopien | die vorige Fassung bis zur nächsten Änderung, die tägliche Sicherung bis zur nächsten. Der Bestand von vor einem Wechsel der Ablage oder einem eingespielten Backup sieben Tage; die dabei ersetzten Einstellungen und Persona-Dateien der letzten drei Male |
@@ -406,7 +408,7 @@ Seit 0.6.8.03364-alpha kann der Betreiber alles, was sich nicht neu laden lässt
 in eine Datei schreiben: Einstellungen, Zugangsdaten, Persona und das ganze
 Gedächtnis - Profile, Verlauf, Tagebuch, Archive, das private Gespräch,
 Moderationsvorgänge,
-Sperrliste und das Stimmprofil, also auch **biometrische Daten**.
+Sperrliste, eigene Stimmen und das Stimmprofil, also auch **biometrische Daten**.
 
 - **Verschlüsselt:** AES-256-GCM, der Schlüssel entsteht aus einem Passwort, das
   der Betreiber wählt. Ohne Passwort ist nicht einmal zu sehen, was darin steht.
@@ -610,9 +612,10 @@ selbst fällt sie nie.
 
 **Er gilt auch für die Kopien, die Remi AI selbst anlegt.** Die Sicherung wird
 gleich neu geschrieben, ein alter Bestand von vor einem Wechsel der Ablage
-gelöscht. Geht das gerade nicht, holt Remi AI es nach, spätestens beim nächsten
+gelöscht, ebenso beschädigte Profildateien und Datenbanken, die Remi AI
+beiseitegelegt hat (seit 0.7.0.00597-alpha). Geht das gerade nicht, holt Remi AI es nach, spätestens beim nächsten
 Start mit Zugriff auf die Daten. **Nicht erreicht** werden Kopien, die der
-Betreiber selbst angelegt hat, volle Backups, beiseitegelegte beschädigte Dateien
+Betreiber selbst angelegt hat, volle Backups
 und die Sicherungen und Protokolle eines eigenen Datenbankservers.
 
 **Was dabei erhalten bleibt, und warum.** Der Widerspruch ist nicht vollständig.
