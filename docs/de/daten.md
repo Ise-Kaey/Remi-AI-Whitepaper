@@ -378,7 +378,10 @@ heruntergeladenen Länderdatenbank; an einen Dienst geht sie dafür nicht.
 Oberfläche nicht an. Ausgenommen sind die zwei Schlüssel, die Remi AI selbst
 vergibt oder prüft - der für die eigene Schnittstelle und der für den Client:
 Sie gehen auf den Klick „Kopieren“ in die Zwischenablage des angemeldeten
-Geräts.
+Geräts. Ein Schlüssel gehört außerdem zu seinem Dienst: Trägt jemand in der
+Oberfläche eine andere Adresse ein, verwirft Remi AI den gespeicherten Schlüssel, statt
+ihn dorthin zu schicken. Der Schlüssel für Hugging Face geht nur an Hugging Face
+(seit 0.7.0.00714-alpha).
 
 ### Server und Client
 

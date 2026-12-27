@@ -364,7 +364,9 @@ sent to any service for this.
 **Keys stay on the computer.** The interface does not display access keys and
 passwords. Exempt are the two keys Remi AI itself issues or checks - the one for its
 API and the one for the client: on the "Copy" click they go to the clipboard of the
-signed-in device.
+signed-in device. A key also belongs to its service: if someone enters a different
+address in the interface, Remi AI discards the stored key instead of sending it there.
+The key for Hugging Face only goes to Hugging Face (since 0.7.0.00714-alpha).
 
 ### Server and client
 
