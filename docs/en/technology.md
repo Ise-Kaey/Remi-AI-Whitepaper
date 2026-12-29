@@ -73,8 +73,9 @@ proposal does not act outward but inward - on the data from which the next reply
 is built.
 
 The agent can append a **state note** at the end of a reply. It is invisible to
-chat; the server cuts it out before anything is sent. Two kinds of entry appear
-in it:
+chat; the server cuts it out before anything is sent. This also works when it does
+**not** reply: if the main model reads a message and stays silent, the agent can still record what a message changed
+for it, including its assessment of the person. Two kinds of entry appear in it:
 
 | What is noted | Effect |
 | --- | --- |

@@ -107,6 +107,35 @@ Internal control blocks are removed before sending, including orphaned markers
 in case the model forgets a closing tag. All output paths run through the same
 function so that no control token becomes visible by a detour.
 
+In turn, a reply to the client sometimes carries an **execution block**: the action the
+client is to trigger. Only the server builds that block, after checking command and
+target. Up to 0.7.0.00820-alpha there was a gap here: if the model wrote such a block
+itself, it went out unchecked. Since 0.7.0.00821-alpha it is rendered harmless. What
+viewers write in chat was never affected; it is defused on the way in.
+
+## Personas from someone else
+
+Since 0.7.0.01025-alpha personas can be passed on. That adds a new sender: the text of a
+persona is an instruction to the model, and who wrote it is often unknown. A hidden
+sentence in it could demand that someone be banned.
+
+**The boundary is again structure, not detection.** A persona that was imported or copied
+into the folder counts as foreign, and as long as it does, the server triggers **no
+command** the model proposes - neither in chat nor by voice. It can only be released on
+the computer running Remi AI or in the paired client window, not in a browser on another
+device. If the file changes outside Remi AI, it counts as foreign again. The rules for
+commands always come from Remi AI; no persona brings its own, not even a released one.
+
+**The check beforehand is a help, not a guarantee.** Fixed rules look for invisible
+characters, encoded text, commands and addresses, then a language model reads along. It
+may add findings but never lift one, because the text can deceive the checker too. Only
+hidden text is rejected; everything else is the operator's decision. "Nothing found" does
+not mean "harmless".
+
+**What a foreign persona can still do:** it determines how the agent speaks, and through
+the [state note](technology.md#the-feedback-loop) also its mood, the assessment of a
+person and the note about them. These entries persist after switching to the next persona.
+
 ## Limits
 
 A security paper without limits is advertising. Three things belong here:

@@ -16,7 +16,7 @@ streaming, but [not built for that alone](#streaming-is-the-reference-case-not-t
 > how it handles viewer data, and why the control layer was designed the way it
 > was.
 
-**As of:** 27 December 2026 · describes Remi AI **0.7.0.00714-alpha**. Older
+**As of:** 29 December 2026 · describes Remi AI **0.7.2.00118-alpha**. Older
 versions may differ.
 
 ## What this is about
@@ -73,7 +73,7 @@ determines what there is to say about security and privacy in the first place.
 | **Chat** | Reads along and does not answer everything — by probability, but always when addressed directly. Greets viewers on first appearance, summarises on request |
 | **Memory** | One shared conversation history for voice and chat, plus profiles of individual viewers. Both feed into every reply. Alongside it the operator can hold a [private conversation](docs/en/data.md#the-operators-private-conversation) with the agent, with a history of its own |
 | **Moderation** | Can **propose** a warning, timeout, ban or pardon. Execution happens exclusively in the client — the server holds no platform rights |
-| **Persona** | Who the agent is lives in interchangeable text files and can be switched while running |
+| **Persona** | Who the agent is lives in one interchangeable file that can be switched while running and [passed on](docs/en/data.md#passing-on-voices-and-personas) |
 
 Moderation is the part with teeth, and therefore the reason the
 [security page](docs/en/security.md) runs as long as it does.

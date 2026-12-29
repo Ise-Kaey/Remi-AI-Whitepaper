@@ -10,7 +10,7 @@ verlässt.
 
 ## Was gespeichert wird
 
-Dreizehn Kategorien, in der Vorgabe alle lokal als Dateien auf der Maschine des
+Vierzehn Kategorien, in der Vorgabe alle lokal als Dateien auf der Maschine des
 Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 
 | Kategorie | Inhalt |
@@ -23,7 +23,7 @@ Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 | **Gemeinschaftswissen** | Fakten über die Community als Ganzes, nicht einer Person zugeordnet |
 | **Erfundene Vergangenheit** | Die Hintergrundgeschichte der Persona: Anekdoten, die der Agent selbst erfunden und als solche ausgezeichnet hat, damit er sich später nicht widerspricht. Sie betreffen die Figur, nicht die Zuschauer - als Person kommt darin in der Regel nur der Streamer vor, der im Systemprompt als ihr Gegenüber hinterlegt ist (etwa: wie sich beide kennengelernt haben) |
 | **Stimmprofil** (optional) | Zahlenreihen, die die Stimme des **Streamers** beschreiben - errechnet aus sechs Aufnahmen, die er beim Einrichten selbst spricht. **Die Aufnahmen selbst werden nicht gespeichert**, nur diese Zahlen. Sie sind biometrische Daten (DSGVO Art. 9). Zuschauer betrifft das Profil nie; ihre Stimmen werden geprüft, aber nicht festgehalten, siehe [unten](#die-stimmprüfung-bleibt-auf-dem-gerät). Zur Gegenprobe kommen Zahlenreihen fremder Stimmen aus einem offenen Korpus dazu |
-| **Eigene Stimme der Sprachausgabe** (optional) | Eine kurze Aufnahme (3 bis 30 Sekunden) samt Wortlaut, nach der die lokale Sprachausgabe klingt, wenn der **Betreiber** eine hochlädt oder erzeugt. Von einer hochgeladenen Aufnahme wird nur der Ton abgelegt, Angaben in der Datei wie Name oder Programm nicht. Spricht darin eine echte Person, sind es deren personenbezogene Daten, und der Betreiber braucht ihre Erlaubnis; prüfen kann Remi AI das nicht. Die Aufnahme bleibt auf dem Rechner |
+| **Eigene Stimme der Sprachausgabe** (optional) | Eine kurze Aufnahme (3 bis 30 Sekunden) samt Wortlaut, nach der die lokale Sprachausgabe klingt, wenn der **Betreiber** eine selbst aufnimmt, einliest oder künstlich erzeugt. Von einer eingelesenen Aufnahme wird nur der Ton abgelegt, Angaben darin wie Name oder Programm nicht. Spricht darin eine echte Person, sind es deren personenbezogene Daten, und der Betreiber braucht ihre Erlaubnis; prüfen kann Remi AI das nicht. Die Aufnahme bleibt auf dem Rechner, auf dem Remi AI läuft, bis der Betreiber sie selbst [weitergibt](#stimmen-und-personas-weitergeben) |
 | **WebUI-Konto** (optional) | Das Konto des **Betreibers** für die Weboberfläche auf anderen Geräten im Heimnetz: Kontoname, das Passwort nur als scrypt-Hash mit Salz. Je angemeldetem Gerät eine Sitzung: der SHA-256 ihrer Kennung (nie die Kennung selbst), Browser und System (etwa „Chrome · Windows“), Zeitpunkt der Anmeldung und der letzten Nutzung. Bis das Konto angelegt ist, liegen Name und Passwort eines vorläufigen Admins im Klartext in einer Datei, die nur der eigene Benutzer lesen kann. Zuschauer betrifft das nie |
 | **Sperrliste der Weboberfläche** (nur mit Reverse Proxy) | Netzadressen (eine IPv4-Adresse oder ein IPv6-Netz) von Geräten, die sich **von außen** mit falschem Passwort oder Schlüssel an der Weboberfläche anzumelden versuchten, mit Stufe und Zeitraum der Sperre; dazu Netze und ganze Länder, die der Betreiber von Hand sperrt, mit seiner Notiz. Das sind **mögliche Angreifer, keine Zuschauer**: Chatnutzer erreichen Remi AI über die Plattform und Streamer.bot, ihre IP-Adressen sieht der Server nie. Die Liste ist mit keinem Zuschauerprofil verknüpft |
 | **Gelöschte und umbenannte Personen** | Je Löschung oder Umbenennung der Zeitpunkt und eine gesalzene Kennung des Namens (bei einer Umbenennung beider Namen), nicht der Name selbst. Damit bringt ein älteres [Backup](#das-volle-backup) niemanden zurück, der inzwischen gelöscht wurde oder widersprochen hat. Nur solange eine Löschung oder ein Widerspruch noch nicht in allen Kopien angekommen ist, steht der Name im Klartext auf einer Merkliste |
@@ -80,7 +80,7 @@ siehe [Wie lange](#wie-lange). Das Stimmprofil ist davon ausgenommen.
 | Gemeinschaftswissen | unbefristet |
 | Erfundene Vergangenheit | unbefristet |
 | Stimmprofil | bis der Streamer es in der Weboberfläche löscht. Es gibt **keine automatischen Sicherungskopien**: Löschen entfernt es vom Rechner vollständig. Hat der Betreiber vorher ein [volles Backup](#das-volle-backup) erstellt, steht es dort noch darin, verschlüsselt |
-| Eigene Stimme der Sprachausgabe | bis der Betreiber sie in der Weboberfläche löscht. Sie steckt auch in jedem [vollen Backup](#das-volle-backup), das er danach erstellt hat |
+| Eigene Stimme der Sprachausgabe | bis der Betreiber sie in der Weboberfläche löscht. Eine neue Aufnahme liegt bis zum Speichern nur im Arbeitsspeicher, höchstens 15 Minuten. Liegt die Stimme auch in einer Persona, bleibt sie dort, bis er sie herausnimmt oder die Persona löscht. Sie steckt außerdem in jedem [vollen Backup](#das-volle-backup), das er vor dem Löschen erstellt hat |
 | Gelöschte und umbenannte Personen | unbefristet, ohne Namen. Von der Merkliste verschwindet ein Name, sobald alle Kopien bereinigt sind |
 | Gespeicherter Prompt | wie die Betriebsprotokolle: feste Frist (Vorgabe 14 Tage), ältere Dateien werden beim Start gelöscht. Vor 0.7.0.00003-alpha blieb er liegen, bis der Betreiber ihn von Hand löschte |
 | Kopien | die vorige Fassung bis zur nächsten Änderung, die tägliche Sicherung bis zur nächsten. Der Bestand von vor einem Wechsel der Ablage oder einem eingespielten Backup sieben Tage; die dabei ersetzten Einstellungen und Persona-Dateien der letzten drei Male |
@@ -227,6 +227,7 @@ Vertraulichkeitsabwägung trifft, sollte sie einzeln ansehen:
 | **Erledigt-Prüfung** | nach **jeder Antwort**, solange im jüngsten Tagebucheintrag etwas offen ist: die offenen Punkte und der letzte Wortwechsel - die Nachricht samt Absender und die Antwort darauf | an, sobald die Gedächtnispflege läuft |
 | **Unterbrechen** | während der Agent spricht und jemand dazwischenredet: das Gesagte des Agenten, der Zwischenstand der Erkennung und ein Auszug des Verlaufs | aus |
 | **Erinnerung aus dem Archiv** | bei **jeder Anfrage** die Nachricht (in Voice schon der Zwischenstand der Erkennung) und das Verzeichnis des Archivs - Zeiten, Themen, Beteiligte. Bezieht sich die Frage auf früher, dazu **Auszüge aus dem archivierten Wortlaut**, bei einer Frage im [privaten Gespräch](#das-private-gespräch-des-betreibers) auch aus dem Verlauf, der noch nicht im Archiv liegt | aus |
+| **Prüfung einer Persona** | der **Text der Persona**, wenn der Betreiber sie einliest, weitergibt oder freigibt - auch der einer fremden. Zuschauerdaten sind nicht dabei | nur auf der Seite Persona |
 
 **Die Erinnerung liest den Wortlaut, das Haupt-Sprachmodell nicht.** Seit
 0.6.7.01386-alpha kann die Gedächtnispflege im Archiv nachsehen, wenn jemand
@@ -391,7 +392,7 @@ dann auf dem Server. Zwischen beiden geht verschlüsselt hin und her:
 
 | Weg | Was |
 | --- | --- |
-| Client → Server | der erkannte Text einer Äußerung, auch die Zwischenstände, dazu das Ergebnis der Stimmprüfung mit Prozentwert und ob Erkennung und Stimme bereit sind. **Der aufgenommene Ton bleibt beim Client** |
+| Client → Server | der erkannte Text einer Äußerung, auch die Zwischenstände, dazu das Ergebnis der Stimmprüfung mit Prozentwert und ob Erkennung und Stimme bereit sind. **Der aufgenommene Ton bleibt beim Client.** Einzige Ausnahme: Nimmt der Betreiber dort eine [eigene Stimme](#stimmen-und-personas-weitergeben) auf und speichert sie, geht diese Aufnahme an den Server, denn der spricht damit |
 | Browser → Server | Spricht der Betreiber im Browser, geht dagegen **der Ton des Mikrofons** an den Server und wird dort erkannt. Gespeichert wird er nicht, nur der erkannte Text wie bei jeder Runde |
 | Server → Client oder Browser | der Ton der Antwort, die Weboberfläche und die Konsolenausgabe des Servers. Für das Stimmprofil am Client dazu die Zahlenreihen der Gegenprobe |
 
@@ -423,6 +424,36 @@ Sperrliste, eigene Stimmen und das Stimmprofil, also auch **biometrische Daten**
 - **Beim Einspielen gelten Widersprüche und Löschungen weiter**, die seit dem
   Backup dazukamen. **Das gilt nur auf demselben Rechner:** Ein frisch
   aufgesetzter weiß davon nichts. Dort muss der Betreiber sie selbst nachholen.
+
+### Stimmen und Personas weitergeben
+
+Seit 0.7.0.00820-alpha steckt eine eigene Stimme samt Wortlaut in einer Datei
+(`.remivoice`), seit 0.7.0.00923-alpha auch die ganze Persona (`.remipersona`).
+Beide sind dafür gedacht, an andere weitergegeben zu werden. **Die Dateien sind
+verpackt, nicht geheim:** Jede Installation von Remi AI kann sie ohne Passwort
+öffnen. Remi AI verschickt sie nicht; wohin sie kommen, entscheidet der Betreiber.
+
+- **Die Stimme eines Menschen** trägt in der Datei den Vermerk „nur benutzen“.
+  Remi AI spricht damit, nimmt sie aber nicht als Vorlage für neue Stimmen. Der
+  Vermerk reist mit, und fehlt er, gilt er als gesetzt. Aufnehmen lässt sie sich nur
+  am Rechner mit Remi AI oder am Client, nicht in einem Browser auf einem anderen
+  Gerät, und erst nach der Bestätigung, dass die Erlaubnis vorliegt. Der Vermerk
+  bindet Remi AI, keine anderen Programme: Wer die Datei hat, hat die Aufnahme.
+- **Eine Persona kann eine solche Stimme enthalten.** Ist es die eines Menschen, ist
+  sie bei der Weitergabe nicht vorausgewählt.
+- **Angaben über den Betreiber gehen nie mit** - weder seine Beschreibung noch seine
+  Pronomen, und beim Einlesen einer fremden Persona werden sie ebenso verworfen.
+  **Eine Lücke bleibt:** Steht sein Name wörtlich im Text der Persona statt als
+  Platzhalter, geht er mit. Zuschauerdaten stehen in einer Persona nur, wenn der
+  Betreiber sie selbst hineinschreibt.
+- **Vor dem Einlesen und Weitergeben wird der Text geprüft**, auch von einem
+  Sprachmodell. In der Vorgabe liest die Gedächtnispflege; läuft sie auf einem
+  Endpunkt, sieht dessen Betreiber den Text. Das Haupt-Sprachmodell springt nur ein,
+  wenn es auf dem eigenen Rechner läuft. Bei einem Anbieter liest es nur, wenn der
+  Betreiber das ausdrücklich so einstellt.
+
+Was eine fremde Persona auslösen kann und was nicht, steht auf der
+[Sicherheitsseite](sicherheit.md#personas-aus-fremder-hand).
 
 ### Vollständig lokaler Betrieb
 
@@ -923,6 +954,20 @@ sondern entwerten.
 Die Markierung deckt den Chat ab. Für die gesprochene Ausgabe gibt es kein
 Gegenstück im Text - dort trägt die Erkennbarkeit der Kontext, in dem der Agent
 auftritt, und die Hinweise, die der Betreiber außerhalb des Chats platziert.
+
+**Und wenn jemand direkt fragt?** Seit 0.7.2.00102-alpha bekommt das Modell dafür
+bei jeder Persona eine feste Regel, und sie hängt an der Kennzeichnung:
+
+| Kennzeichnung | Auf die Frage „Bist du eine KI?“ |
+| --- | --- |
+| **an** (Vorgabe) | Der Agent bleibt in der Rolle und weicht aus, weder ja noch nein. Im Chat steht die Antwort schon vor jeder Nachricht |
+| **aus** | Fragt jemand ernsthaft, darf er zugeben, eine KI zu sein |
+
+**In beiden Fällen soll er nie behaupten, ein Mensch zu sein.** Zwei Einschränkungen
+gehören dazu. Anders als die Kennzeichnung ist das eine Anweisung an das Modell, und
+ein Modell kann sie verfehlen; verlassen sollte sich darauf niemand. Und das
+Ausweichen gilt auch für die **gesprochene** Antwort, vor der keine Markierung steht.
+Umso mehr kommt es dort auf die Hinweise des Betreibers an.
 
 ## Weiter
 

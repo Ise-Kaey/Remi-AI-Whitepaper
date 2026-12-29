@@ -77,7 +77,9 @@ die nächste Antwort entsteht.
 
 Der Agent kann am Ende einer Antwort einen **Zustandsvermerk** anhängen. Er ist
 für den Chat unsichtbar; der Server schneidet ihn heraus, bevor irgendetwas
-versendet wird. Zwei Arten von Angaben stehen darin:
+versendet wird. Das geht auch, wenn er **nicht** antwortet: Liest das Haupt-Modell eine
+Nachricht und schweigt dazu, kann der Agent trotzdem festhalten, was eine Nachricht bei ihm verändert hat, auch
+die Einschätzung der Person. Zwei Arten von Angaben stehen darin:
 
 | Was vermerkt wird | Wirkung |
 | --- | --- |

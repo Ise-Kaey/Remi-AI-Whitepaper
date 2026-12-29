@@ -111,6 +111,38 @@ Marker für den Fall, dass das Modell ein schließendes Tag vergisst. Alle
 Ausgabewege laufen über dieselbe Funktion, damit kein Steuertoken über einen
 Umweg sichtbar wird.
 
+Umgekehrt trägt eine Antwort an den Client manchmal einen **Ausführungsblock**: die
+Aktion, die der Client auslösen soll. Diesen Block baut nur der Server, nachdem er
+Befehl und Ziel geprüft hat. Bis 0.7.0.00820-alpha gab es hier eine Lücke: Schrieb das
+Modell einen solchen Block selbst, ging er ungeprüft mit hinaus. Seit 0.7.0.00821-alpha
+wird er unschädlich gemacht. Was Zuschauer in den Chat schreiben, war davon nie
+betroffen; es wird schon am Eingang entschärft.
+
+## Personas aus fremder Hand
+
+Seit 0.7.0.01025-alpha lassen sich Personas weitergeben. Damit kommt ein neuer Absender
+hinzu: Der Text einer Persona ist eine Anweisung an das Modell, und wer ihn geschrieben
+hat, ist oft unbekannt. Ein versteckter Satz darin könnte verlangen, jemanden zu bannen.
+
+**Die Grenze ist wieder Struktur, nicht Erkennung.** Eine eingelesene oder in den
+Ordner kopierte Persona gilt als fremd, und solange sie fremd ist, löst der Server
+**keinen Befehl** aus, den das Modell vorschlägt - weder im Chat noch per Sprache. Die
+Freigabe geht nur am Rechner mit Remi AI oder im gekoppelten Client-Fenster, nicht in
+einem Browser auf einem anderen Gerät. Ändert sich die Datei außerhalb von Remi AI, gilt
+sie wieder als fremd. Die Regeln für Befehle kommen immer von Remi AI; keine Persona
+bringt eigene mit, auch keine freigegebene.
+
+**Die Prüfung davor ist eine Hilfe, keine Garantie.** Feste Regeln suchen nach
+unsichtbaren Zeichen, kodiertem Text, Befehlen und Adressen, danach liest ein
+Sprachmodell mit. Es darf Funde hinzufügen, aber keinen aufheben, denn der Text kann auch
+den Prüfer täuschen. Abgelehnt wird nur versteckter Text; über alles andere entscheidet
+der Betreiber. „Nichts gefunden“ heißt nicht „harmlos“.
+
+**Was eine fremde Persona trotzdem kann:** Sie bestimmt, wie der Agent spricht, und über
+den [Zustandsvermerk](technik.md#die-rückkopplung) auch seine Stimmung, die Einstufung
+einer Person und die Notiz zu ihr. Diese Einträge bleiben nach dem Wechsel zur nächsten
+Persona bestehen.
+
 ## Grenzen
 
 Ein Sicherheitspapier ohne Grenzen ist Werbung. Drei Dinge gehören dazu:

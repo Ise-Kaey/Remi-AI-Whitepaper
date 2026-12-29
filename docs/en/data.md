@@ -9,7 +9,7 @@ data that is, how long it stays, and what of it leaves the machine.
 
 ## What is stored
 
-Thirteen categories, by default all held locally as files on the operator's machine
+Fourteen categories, by default all held locally as files on the operator's machine
 (see [Where the data lives](#where-the-data-lives)):
 
 | Category | Contents |
@@ -22,7 +22,7 @@ Thirteen categories, by default all held locally as files on the operator's mach
 | **Community knowledge** | Facts about the community as a whole, not attributed to any person |
 | **Invented past** | The persona's backstory: anecdotes the agent invented and marked as such itself, so as not to contradict itself later. They concern the character, not the viewers - the only person who usually appears in them is the streamer, who is set in the system prompt as her counterpart (for instance: how the two met) |
 | **Voice profile** (optional) | Number series describing the **streamer's** voice - computed from six recordings they speak themselves during setup. **The recordings themselves are not stored**, only these numbers. They are biometric data (GDPR Art. 9). The profile never concerns viewers; their voices are checked but not kept, see [below](#the-voice-check-stays-on-the-device). The counter-check adds number series of foreign voices from an open corpus |
-| **Your own voice for speech output** (optional) | A short recording (3 to 30 seconds) with its transcript that the local speech output imitates, if the **operator** uploads or generates one. Of an uploaded recording only the sound is stored, details in the file such as a name or program are not. If a real person speaks in it, it is that person's personal data, and the operator needs their permission; Remi AI cannot check that. The recording stays on the computer |
+| **Your own voice for speech output** (optional) | A short recording (3 to 30 seconds) with its transcript that the local speech output imitates, if the **operator** records one, imports one or generates one artificially. Of an imported recording only the sound is stored, details in it such as a name or program are not. If a real person speaks in it, it is that person's personal data, and the operator needs their permission; Remi AI cannot check that. The recording stays on the computer Remi AI runs on until the operator [passes it on](#passing-on-voices-and-personas) |
 | **WebUI account** (optional) | The **operator's** account for the web interface on other devices in the home network: account name, the password only as a salted scrypt hash. One session per signed-in device: the SHA-256 of its identifier (never the identifier itself), browser and system (such as “Chrome · Windows”), time of sign-in and of last use. Until the account exists, name and password of a temporary admin sit in plain text in a file only your own user can read. Viewers are never affected |
 | **Web interface ban list** (reverse proxy only) | Network addresses (an IPv4 address or an IPv6 network) of devices that tried to sign in to the web interface **from outside** with a wrong password or key, with level and period of the lock; plus networks and whole countries the operator bans by hand, with the operator's note. These are **potential attackers, not viewers**: chat users reach Remi AI through the platform and Streamer.bot, the server never sees their IP addresses. The list is linked to no viewer profile |
 | **Deleted and renamed persons** | Per deletion or rename the time and a salted identifier of the name (of both names for a rename), not the name itself. This keeps an older [backup](#the-full-backup) from bringing back anyone who has since been deleted or has objected. Only while a deletion or objection has not yet reached all copies does the name sit in plain text on a reminder list |
@@ -76,7 +76,7 @@ is exempt from this.
 | Community knowledge | indefinite |
 | Invented past | indefinite |
 | Voice profile | until the streamer deletes it in the web interface. There are **no automatic backup copies**: deleting removes it from the computer completely. If the operator created a [full backup](#the-full-backup) before, it is still in there, encrypted |
-| Your own voice for speech output | until the operator deletes it in the web interface. It is also contained in every [full backup](#the-full-backup) created afterwards |
+| Your own voice for speech output | until the operator deletes it in the web interface. Until it is saved, a new recording exists only in memory, for at most 15 minutes. If the voice also sits in a persona, it stays there until the operator takes it out or deletes the persona. It is also contained in every [full backup](#the-full-backup) created before the deletion |
 | Deleted and renamed persons | indefinite, without names. A name disappears from the reminder list once all copies are cleaned |
 | Saved prompt | like the operational logs: a fixed period (default 14 days); older files are deleted at startup. Before 0.7.0.00003-alpha it stayed until the operator deleted it by hand |
 | Copies | the previous version until the next change, the daily backup until the next one. The data from before a storage switch or an imported backup for seven days; the settings and persona files replaced in the process for the last three times |
@@ -219,6 +219,7 @@ should look at them separately:
 | **Settled check** | after **every reply**, as long as something is open in the newest diary entry: the open points and the last exchange - the message with its sender and the reply to it | on, once memory maintenance runs |
 | **Interrupting** | while the agent speaks and someone talks in between: what the agent has said, the interim recognition result and an excerpt of the history | off |
 | **Memory from the archive** | with **every request** the message (in voice already the interim recognition result) and the archive index - times, topics, people. If the question refers to something earlier, also **excerpts of the archived verbatim text**, and for a question in the [private conversation](#the-operators-private-conversation) also of the history that is not in the archive yet | off |
+| **Checking a persona** | the **text of the persona** when the operator imports, passes on or releases it - someone else's included. No viewer data is involved | only on the Persona page |
 
 **Memory reads the verbatim text, the main language model does not.** Since
 0.6.7.01386-alpha memory maintenance can look into the archive when someone
@@ -376,7 +377,7 @@ server. Between the two, encrypted:
 
 | Path | What |
 | --- | --- |
-| Client → server | the recognised text of an utterance, interim results included, plus the result of the voice check with its percentage and whether recognition and voice are ready. **The recorded audio stays with the client** |
+| Client → server | the recognised text of an utterance, interim results included, plus the result of the voice check with its percentage and whether recognition and voice are ready. **The recorded audio stays with the client.** One exception: if the operator records [their own voice](#passing-on-voices-and-personas) there and saves it, that recording goes to the server, because the server speaks with it |
 | Browser → server | if the operator speaks in the browser, however, **the microphone's audio** goes to the server and is recognised there. It is not stored, only the recognised text as in every round |
 | Server → client or browser | the audio of the reply, the web interface and the server's console output. For the voice profile on the client also the number series of the counter-check |
 
@@ -406,6 +407,35 @@ ban list, own voices and the voice profile, and therefore **biometric data** too
 - **On import, objections and deletions** added since the backup **stay in force.**
   **That only holds on the same computer:** a freshly set up one knows nothing of
   them. There the operator has to repeat them.
+
+### Passing on voices and personas
+
+Since 0.7.0.00820-alpha a voice of your own sits in one file together with its
+transcript (`.remivoice`), and since 0.7.0.00923-alpha so does the whole persona
+(`.remipersona`). Both are meant to be passed on to others. **The files are packed,
+not secret:** every installation of Remi AI can open them without a password. Remi AI
+does not send them anywhere; where they go is up to the operator.
+
+- **The voice of a human being** carries the note "use only" in its file. Remi AI
+  speaks with it but does not use it as a template for new voices. The note travels
+  with the file, and if it is missing it counts as set. Such a voice can only be
+  recorded on the computer running Remi AI or on the client, not in a browser on
+  another device, and only after confirming that permission has been given. The note
+  binds Remi AI, not other programs: whoever has the file has the recording.
+- **A persona can contain such a voice.** If it is that of a human being, it is not
+  preselected when passing the persona on.
+- **Details about the operator never go along** - neither their description nor their
+  pronouns, and they are likewise discarded when importing someone else's persona.
+  **One gap remains:** if their name is written literally in the persona's text
+  instead of as a placeholder, it goes along. Viewer data is in a persona only if the
+  operator writes it there.
+- **The text is checked before importing and passing on**, also by a language model.
+  By default memory maintenance reads it; if that runs on an endpoint, its operator
+  sees the text. The main language model only steps in if it runs on the operator's own
+  computer. With a provider it reads only if the operator explicitly chooses that.
+
+What someone else's persona can and cannot trigger is described on the
+[security page](security.md#personas-from-someone-else).
 
 ### Fully local operation
 
@@ -881,6 +911,19 @@ about; it would not unify the signal but devalue it.
 The marking covers chat. For spoken output there is no textual counterpart -
 there, recognisability rests on the context in which the agent appears and on
 the notices the operator places outside chat.
+
+**And if someone asks directly?** Since 0.7.2.00102-alpha the model gets a fixed rule
+for this with every persona, and it depends on the marking:
+
+| Marking | When asked "Are you an AI?" |
+| --- | --- |
+| **on** (default) | The agent stays in its role and evades, neither yes nor no. In chat the answer already stands in front of every message |
+| **off** | If someone asks seriously, it may admit to being an AI |
+
+**In both cases it is never to claim to be human.** Two caveats belong here. Unlike the
+marking, this is an instruction to the model, and a model can miss it; nobody should
+rely on it. And the evasion also applies to the **spoken** reply, which carries no
+mark. The operator's own notices matter all the more there.
 
 ## Further reading
 
