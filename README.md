@@ -16,7 +16,7 @@ täglich im Live-Streaming, gebaut ist er [nicht nur dafür](#streaming-ist-der-
 > ist, wie es mit Zuschauerdaten umgeht und warum die Steuerungsebene so
 > entworfen wurde, wie sie entworfen wurde.
 
-**Stand:** 30.12.2026 · beschreibt Remi AI **0.7.2.00121-alpha**. Ältere
+**Stand:** 01.01.2027 · beschreibt Remi AI **0.8.0.01217-alpha**. Ältere
 Versionen können abweichen.
 
 ## Worum es hier geht
@@ -72,7 +72,7 @@ kann, bestimmt, worüber Sicherheit und Datenschutz überhaupt zu reden haben.
 | **Sprache** | Hört auf Tastendruck oder auf ein Aktivierungswort, erkennt das Gesagte lokal und antwortet gesprochen. Nach der Antwort bleibt das Mikrofon kurz offen, damit Rückfragen ohne erneuten Tastendruck gehen |
 | **Chat** | Liest mit und antwortet nicht auf alles - nach Wahrscheinlichkeit, aber immer bei direkter Ansprache. Begrüßt Zuschauer beim ersten Auftauchen, fasst auf Anforderung zusammen |
 | **Gedächtnis** | Ein gemeinsamer Gesprächsverlauf für Sprache und Chat, dazu Profile zu einzelnen Zuschauern. Beides fließt in jede Antwort ein. Daneben kann der Betreiber ein [privates Gespräch](docs/de/daten.md#das-private-gespräch-des-betreibers) mit dem Agenten führen, mit eigenem Verlauf |
-| **Moderation** | Kann Verwarnung, Timeout, Bann und Begnadigung **vorschlagen**. Ausgeführt wird ausschließlich vom Client - der Server hat keine Plattformrechte |
+| **Moderation** | Kann Verwarnung, Timeout, Bann und Begnadigung **vorschlagen**. Ausgeführt wird ausschließlich vom Client - der Server hat keine Plattformrechte. Sie ist eine eigene Erweiterung und lässt sich ganz abschalten |
 | **Persona** | Wer der Agent ist, steht in einer austauschbaren Datei, lässt sich im laufenden Betrieb wechseln und [weitergeben](docs/de/daten.md#stimmen-und-personas-weitergeben) |
 
 Die Moderation ist dabei der Teil mit Zähnen, und deshalb der Grund, warum die
@@ -118,7 +118,7 @@ Daten das Gerät verlassen:
 **Beide Enden der Skala lassen sich einstellen.** Zeigt die Konfiguration auf
 ein selbst betriebenes Sprachmodell und eine lokale Stimme, verlässt bei
 lokaler Erkennung - der Vorgabe - **nichts mehr** die Maschine, bis auf das
-stündliche Nachsehen nach Updates und eine tägliche Liste für die
+stündliche Nachsehen nach Updates für sich und seine Erweiterungen und eine tägliche Liste für die
 Modellprüfung (ohne Nutzerdaten, aber mit IP-Adresse und Uhrzeit;
 Einzelheiten in `docs/de/daten.md`). Zeigen
 umgekehrt alle vier Stufen auf Dienste, verlässt praktisch alles das Gerät,

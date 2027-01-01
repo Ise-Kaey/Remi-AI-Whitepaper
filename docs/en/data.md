@@ -9,12 +9,12 @@ data that is, how long it stays, and what of it leaves the machine.
 
 ## What is stored
 
-Fourteen categories, by default all held locally as files on the operator's machine
+Fifteen categories, by default all held locally as files on the operator's machine
 (see [Where the data lives](#where-the-data-lives)):
 
 | Category | Contents |
 | --- | --- |
-| **Conversation history** | What was said and answered, with sender and time. Voice and chat share one history |
+| **Conversation history** | What was said and answered, with sender and time. Voice and chat share one history. Since 0.8.0.00000-alpha it also holds events the agent reacts to. For a raid these are the **name of the channel** and its public details: game, description, tags and link |
 | **Diary** | The condensed version of older conversation segments: a short narrative from the agent's point of view, plus key points - topics, mood, what remained open and which of it has been settled since. **Heavily condensed:** a segment of up to around 50,000 word fragments becomes a few hundred, and details such as preferences are lost on the way. Whoever came up in the conversation may be named in it by their display name |
 | **Private conversation 1:1** (only if used) | What the **operator** writes or says to the agent in private, with a history, diary and archive of its own, separate from the public conversation. Viewers do not take part in it but can be mentioned, see [below](#the-operators-private-conversation) |
 | **Viewer profiles** | Display name, preferred form of address, recorded gender, optionally a birthday, the language they wish to be addressed in, the time of their last message, plus categorised traits ("likes cats"), a free-text field, and the agent's standing assessment of the person (such as *trusted*, *stranger*, *sceptical*). Plus three **timestamps**: when someone first appeared, when they were last greeted, and when they were last wished a happy birthday |
@@ -23,6 +23,7 @@ Fourteen categories, by default all held locally as files on the operator's mach
 | **Invented past** | The persona's backstory: anecdotes the agent invented and marked as such itself, so as not to contradict itself later. They concern the character, not the viewers - the only person who usually appears in them is the streamer, who is set in the system prompt as her counterpart (for instance: how the two met) |
 | **Voice profile** (optional) | Number series describing the **streamer's** voice - computed from six recordings they speak themselves during setup. **The recordings themselves are not stored**, only these numbers. They are biometric data (GDPR Art. 9). The profile never concerns viewers; their voices are checked but not kept, see [below](#the-voice-check-stays-on-the-device). The counter-check adds number series of foreign voices from an open corpus |
 | **Your own voice for speech output** (optional) | A short recording (3 to 30 seconds) with its transcript that the local speech output imitates, if the **operator** records one, imports one or generates one artificially. Of an imported recording only the sound is stored, details in it such as a name or program are not. If a real person speaks in it, it is that person's personal data, and the operator needs their permission; Remi AI cannot check that. The recording stays on the computer Remi AI runs on until the operator [passes it on](#passing-on-voices-and-personas) |
+| **Values from the stream** (optional) | What the operator has the chat connector report on purpose, such as a counter or a goal: up to 50 short texts. If they have names reported, for example that of the latest follower, those sit there in plain text |
 | **WebUI account** (optional) | The **operator's** account for the web interface on other devices in the home network: account name, the password only as a salted scrypt hash. One session per signed-in device: the SHA-256 of its identifier (never the identifier itself), browser and system (such as “Chrome · Windows”), time of sign-in and of last use. Until the account exists, name and password of a temporary admin sit in plain text in a file only your own user can read. Viewers are never affected |
 | **Web interface ban list** (reverse proxy only) | Network addresses (an IPv4 address or an IPv6 network) of devices that tried to sign in to the web interface **from outside** with a wrong password or key, with level and period of the lock; plus networks and whole countries the operator bans by hand, with the operator's note. These are **potential attackers, not viewers**: chat users reach Remi AI through the platform and Streamer.bot, the server never sees their IP addresses. The list is linked to no viewer profile |
 | **Deleted and renamed persons** | Per deletion or rename the time and a salted identifier of the name (of both names for a rename), not the name itself. This keeps an older [backup](#the-full-backup) from bringing back anyone who has since been deleted or has objected. Only while a deletion or objection has not yet reached all copies does the name sit in plain text on a reminder list |
@@ -36,6 +37,11 @@ One exception lies **outside** the agent: for voluntarily linking a renamed
 account (see below), the chat connector on the streamer's machine
 (Streamer.bot) keeps the last seen display name per platform ID. The ID itself
 never reaches the agent.
+
+**The settings contain names too:** the Twitch accounts of the streamer and the agent, and a
+list of accounts the agent ignores. It is meant for other bots, but the operator can enter any
+name. After [pairing](security.md#two-keys-instead-of-one), messages from those accounts reach the
+server and are discarded without entering the history.
 
 Alongside these sits a further body of data, mentioned here only for
 completeness: the **agent's own state** - its mood, energy level, current
@@ -81,6 +87,7 @@ is exempt from this.
 | Saved prompt | like the operational logs: a fixed period (default 14 days); older files are deleted at startup. Before 0.7.0.00003-alpha it stayed until the operator deleted it by hand |
 | Copies | the previous version until the next change, the daily backup until the next one. The data from before a storage switch or an imported backup for seven days; the settings and persona files replaced in the process for the last three times |
 | Operational logs | a fixed period (default 14 days); older files are deleted at startup |
+| Values from the stream | until the operator deletes them or a new value replaces them; if given a duration, at most seven days |
 | WebUI account | until the operator deletes it. A session expires 30 days after its last use; signing out or a new password ends it at once. The temporary admin disappears as soon as the account exists. The address of a device with failed sign-in attempts stays in memory for one minute, for the lockout. The operator can export account, certificate and access keys into a password-encrypted file; it only leaves the computer if the operator passes it on |
 | Web interface ban list | failed attempts per network in memory for one hour. The first lock (one minute) is kept in memory only, repeats in the data storage; the longest automatic lock lasts 7 days, and 24 hours after it ends the entry is deleted. Manual entries stay until the operator deletes them or their duration runs out (then likewise 24 hours). Without a reverse proxy there is no list |
 | Requests when checking for updates | on the operator's server **at most seven days**: the access logs are rotated daily, seven are kept; Forgejo itself does not record individual requests. What GitHub keeps is up to GitHub (see [below](#checking-for-updates)) |
@@ -391,6 +398,11 @@ sees the data. On a rented server everything from the table "What is stored" sit
 with the hosting provider, even if all four stages run locally there. The provider
 then belongs among the processors.
 
+**The chat connector may run on a third computer.** Since 0.8.0.00104-alpha the server also
+accepts it over the home network, only encrypted and with a key. Chat messages with display
+names, commands and events go in, replies and actions come back, see
+[data minimisation](#data-minimisation-by-design).
+
 ### The full backup
 
 Since 0.6.8.03364-alpha the operator can write everything that cannot be downloaded
@@ -503,6 +515,12 @@ operation.
   developer clone only a notice appears and nothing is downloaded - the check
   happens all the same.
 
+**Since 0.8.0.00712-alpha the same applies to the extensions.** At the same interval Remi AI
+fetches a list of their latest versions, from the same two sources, with the same read token and
+the same details. Here, too, nothing is downloaded until the operator clicks. Which extensions
+are installed or switched on does not go out; whoever downloads one can be recognised by the file
+requested.
+
 A fresh install via the runner (`run.bat`) also fetches the release from
 GitHub, with the same details - once, during setup.
 
@@ -560,7 +578,8 @@ contains:
 - the profile of the person speaking, including stored traits
 - the profile of a second person, if they are mentioned in the message
 - whether a moderation level is active for this person
-- state data about the stream and the persona
+- state data about the stream and the persona, including values of the operator's own if they use
+  them in the persona
 
 So anyone using a cloud provider for the language model is thereby transmitting
 the stored viewer data to that provider - not as a database export, but
@@ -614,6 +633,10 @@ language model produces - but it has to be sent by the connection to the chat
 platform. The one shipped with the software does so. Anyone building their own
 must pass the command through, otherwise the objection route runs into nothing
 while this paper promises it.
+
+**It depends on the extension "Streaming".** If the operator switches that off, nobody can object
+any more: whoever tries is told that it does not work, and the interface points this out to the operator. Objections already
+made stay in force.
 
 It **clears and locks** the fields concerned. The locking is the more important
 part: mere deletion would mean that memory maintenance collects the same details
@@ -772,7 +795,8 @@ longer be linked to any current profile.
 **Anyone who wants to links the new name to the old one themselves** - with
 the command `!umbenannt`. Whether both names belong to the same person is
 checked by the chat connector via the platform ID; the command takes no name,
-so nobody can take over someone else's profile. The agent only receives the
+so nobody can take over someone else's profile with it (up to 0.8.0.00511-alpha there was
+a [detour through the model](security.md#on-the-way-back) for that). The agent only receives the
 pair of names. The **profile** and the **moderation records** are transferred
 - a rename therefore does not reset the escalation level. An objection lodged
 under either name keeps applying to the linked profile. Diary and history stay
@@ -827,14 +851,17 @@ arrive:
   YouTube or Discord, no channels, no platform interface. It sees only what a
   client sends it. When the operator writes in the web interface, the server hands
   the message to Streamer.bot, and only Streamer.bot posts it to the Twitch chat,
-  using the account signed in there. For this the server knows nothing but its
-  address and password. This connection is usually unencrypted and therefore
-  belongs in your own network; the password itself does not travel over it, only
-  a value derived from it. Without Streamer.bot set up, the message does not
+  using the account signed in there. If Streamer.bot is
+  [paired](security.md#two-keys-instead-of-one), this runs over its own connection. Otherwise the
+  server knows nothing but its address and password; that path is usually unencrypted and
+  therefore belongs in your own network, the password itself does not travel over it, only
+  a value derived from it. Without Streamer.bot, the message does not
   reach the Twitch chat; Remi AI processes it like any other chat message.
 - **No execution rights.** Moderation actions are proposed by the server and
   handed to the client. They are carried out there. The server could not ban
-  anyone even if it wanted to.
+  anyone even if it wanted to. A timeout, ban or warning also carries the **reason** the agent
+  worded, and it then sits with the platform. Who sees it there and how long it stays is up to
+  the platform.
 - **No identities.** What is stored are chat display names. Whether a real
   person stands behind one, and which, the server does not know.
 - **No sensitive details in chat.** The chat rules, which have to be accepted
@@ -874,6 +901,9 @@ What an operator should settle before running it in production:
   takes an installation of its own per streamer, an agreement with them, and
   clarity on who answers requests and deletes.
 - **Access and erasure.** How is a request answered, and who gets at the files?
+- **Scripts of your own.** A [script of your own](security.md#extensions-and-your-own-scripts) can
+  store and send whatever its author wants. This paper does not describe that; whoever approves
+  one is responsible for it.
 - **Retention.** Profiles persist indefinitely. Is that intended?
 
 The technical preconditions - local processing where possible, objection by

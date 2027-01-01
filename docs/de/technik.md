@@ -37,6 +37,13 @@ die den Server client-unabhängig macht: Jeder Client, der das verbreitete
 Chat-Format spricht, spricht damit automatisch auch das volle Protokoll - ohne
 eine Zeile Sondercode.
 
+**Seit 0.8.0.00411-alpha hat der mitgelieferte Client eine zweite Leitung.** Nach dem
+Koppeln kommen Befehle, Ereignisse und Einlösungen über eine eigene Verbindung mit eigenem
+Schlüssel, und Aktionen gehen darüber zurück. Über das Inhaltsfeld läuft dann nur noch
+Chat; Befehle und Ereignisse weist der Server dort ab. Was oben steht, gilt weiter
+für jeden Client, der nicht gekoppelt ist. Warum getrennt wurde, steht unter
+[Sicherheit](sicherheit.md#zwei-schlüssel-statt-einem).
+
 ## Richtungen
 
 Die Token-Familien sind strikt nach Richtung getrennt. Es gibt eine Familie für

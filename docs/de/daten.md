@@ -10,12 +10,12 @@ verlässt.
 
 ## Was gespeichert wird
 
-Vierzehn Kategorien, in der Vorgabe alle lokal als Dateien auf der Maschine des
+Fünfzehn Kategorien, in der Vorgabe alle lokal als Dateien auf der Maschine des
 Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 
 | Kategorie | Inhalt |
 | --- | --- |
-| **Gesprächsverlauf** | Was gesagt und geantwortet wurde, mit Absender und Zeitpunkt. Sprache und Chat teilen sich einen Verlauf |
+| **Gesprächsverlauf** | Was gesagt und geantwortet wurde, mit Absender und Zeitpunkt. Sprache und Chat teilen sich einen Verlauf. Seit 0.8.0.00000-alpha stehen auch Ereignisse darin, auf die der Agent reagiert. Bei einem Raid sind das der **Name des Kanals** und dessen öffentliche Angaben: Spiel, Beschreibung, Schlagwörter und Link |
 | **Tagebuch** | Die verdichtete Fassung älterer Gesprächsabschnitte: eine kurze Erzählung aus Sicht des Agenten, dazu Stichpunkte - Themen, Stimmung, was offen blieb und was davon seither erledigt ist. **Stark verdichtet:** ein Abschnitt von bis zu rund 50 000 Wortbestandteilen wird zu einigen hundert, Einzelheiten wie Vorlieben gehen dabei unter. Wer im Gespräch vorkam, kann darin unter seinem Anzeigenamen genannt sein |
 | **Privates Gespräch 1:1** (nur wenn genutzt) | Was der **Betreiber** unter vier Augen mit dem Agenten schreibt oder spricht, mit eigenem Verlauf, Tagebuch und Archiv, getrennt vom öffentlichen Gespräch. Zuschauer schreiben dort nicht mit, können darin aber vorkommen, siehe [unten](#das-private-gespräch-des-betreibers) |
 | **Zuschauerprofile** | Anzeigename, bevorzugte Anrede, hinterlegtes Geschlecht, optional Geburtstag, die gewünschte Sprache der Anrede, der Zeitpunkt der letzten Nachricht, dazu kategorisierte Merkmale („mag Katzen"), ein Freitextfeld und eine Einstufung der Person durch den Agenten (etwa *vertraut*, *fremd*, *skeptisch*). Dazu drei **Zeitstempel**: wann jemand zum ersten Mal auftrat, wann er zuletzt begrüßt wurde und wann zuletzt zum Geburtstag gratuliert wurde |
@@ -24,6 +24,7 @@ Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 | **Erfundene Vergangenheit** | Die Hintergrundgeschichte der Persona: Anekdoten, die der Agent selbst erfunden und als solche ausgezeichnet hat, damit er sich später nicht widerspricht. Sie betreffen die Figur, nicht die Zuschauer - als Person kommt darin in der Regel nur der Streamer vor, der im Systemprompt als ihr Gegenüber hinterlegt ist (etwa: wie sich beide kennengelernt haben) |
 | **Stimmprofil** (optional) | Zahlenreihen, die die Stimme des **Streamers** beschreiben - errechnet aus sechs Aufnahmen, die er beim Einrichten selbst spricht. **Die Aufnahmen selbst werden nicht gespeichert**, nur diese Zahlen. Sie sind biometrische Daten (DSGVO Art. 9). Zuschauer betrifft das Profil nie; ihre Stimmen werden geprüft, aber nicht festgehalten, siehe [unten](#die-stimmprüfung-bleibt-auf-dem-gerät). Zur Gegenprobe kommen Zahlenreihen fremder Stimmen aus einem offenen Korpus dazu |
 | **Eigene Stimme der Sprachausgabe** (optional) | Eine kurze Aufnahme (3 bis 30 Sekunden) samt Wortlaut, nach der die lokale Sprachausgabe klingt, wenn der **Betreiber** eine selbst aufnimmt, einliest oder künstlich erzeugt. Von einer eingelesenen Aufnahme wird nur der Ton abgelegt, Angaben darin wie Name oder Programm nicht. Spricht darin eine echte Person, sind es deren personenbezogene Daten, und der Betreiber braucht ihre Erlaubnis; prüfen kann Remi AI das nicht. Die Aufnahme bleibt auf dem Rechner, auf dem Remi AI läuft, bis der Betreiber sie selbst [weitergibt](#stimmen-und-personas-weitergeben) |
+| **Werte aus dem Stream** (optional) | Was der Betreiber die Chat-Anbindung eigens melden lässt, etwa ein Zähler oder ein Ziel: bis zu 50 kurze Texte. Lässt er Namen melden, zum Beispiel den des letzten Followers, stehen sie dort im Klartext |
 | **WebUI-Konto** (optional) | Das Konto des **Betreibers** für die Weboberfläche auf anderen Geräten im Heimnetz: Kontoname, das Passwort nur als scrypt-Hash mit Salz. Je angemeldetem Gerät eine Sitzung: der SHA-256 ihrer Kennung (nie die Kennung selbst), Browser und System (etwa „Chrome · Windows“), Zeitpunkt der Anmeldung und der letzten Nutzung. Bis das Konto angelegt ist, liegen Name und Passwort eines vorläufigen Admins im Klartext in einer Datei, die nur der eigene Benutzer lesen kann. Zuschauer betrifft das nie |
 | **Sperrliste der Weboberfläche** (nur mit Reverse Proxy) | Netzadressen (eine IPv4-Adresse oder ein IPv6-Netz) von Geräten, die sich **von außen** mit falschem Passwort oder Schlüssel an der Weboberfläche anzumelden versuchten, mit Stufe und Zeitraum der Sperre; dazu Netze und ganze Länder, die der Betreiber von Hand sperrt, mit seiner Notiz. Das sind **mögliche Angreifer, keine Zuschauer**: Chatnutzer erreichen Remi AI über die Plattform und Streamer.bot, ihre IP-Adressen sieht der Server nie. Die Liste ist mit keinem Zuschauerprofil verknüpft |
 | **Gelöschte und umbenannte Personen** | Je Löschung oder Umbenennung der Zeitpunkt und eine gesalzene Kennung des Namens (bei einer Umbenennung beider Namen), nicht der Name selbst. Damit bringt ein älteres [Backup](#das-volle-backup) niemanden zurück, der inzwischen gelöscht wurde oder widersprochen hat. Nur solange eine Löschung oder ein Widerspruch noch nicht in allen Kopien angekommen ist, steht der Name im Klartext auf einer Merkliste |
@@ -38,6 +39,12 @@ nach einer Umbenennung (siehe unten)
 merkt sich die Chat-Anbindung auf dem Rechner des Streamers (Streamer.bot) je
 Plattform-Kennung den zuletzt gesehenen Anzeigenamen. Die Kennung selbst
 erreicht den Agenten nie.
+
+**Auch in den Einstellungen stehen Namen:** die Twitch-Konten des Streamers und des
+Agenten und eine Liste von Konten, die der Agent nicht beachtet. Gedacht ist sie für andere
+Bots; der Betreiber kann aber jeden Namen eintragen. Nachrichten von dort erreichen nach dem
+[Koppeln](sicherheit.md#zwei-schlüssel-statt-einem) den Server und werden verworfen, ohne in den
+Verlauf zu kommen.
 
 Daneben liegt ein weiterer Datenbestand, der hier nur der Vollständigkeit halber
 steht: der **Zustand des Agenten selbst** - seine Stimmung, sein Energieniveau,
@@ -85,6 +92,7 @@ siehe [Wie lange](#wie-lange). Das Stimmprofil ist davon ausgenommen.
 | Gespeicherter Prompt | wie die Betriebsprotokolle: feste Frist (Vorgabe 14 Tage), ältere Dateien werden beim Start gelöscht. Vor 0.7.0.00003-alpha blieb er liegen, bis der Betreiber ihn von Hand löschte |
 | Kopien | die vorige Fassung bis zur nächsten Änderung, die tägliche Sicherung bis zur nächsten. Der Bestand von vor einem Wechsel der Ablage oder einem eingespielten Backup sieben Tage; die dabei ersetzten Einstellungen und Persona-Dateien der letzten drei Male |
 | Betriebsprotokolle | feste Frist (Vorgabe 14 Tage), ältere Dateien werden beim Start gelöscht |
+| Werte aus dem Stream | bis der Betreiber sie löscht oder ein neuer Wert sie ersetzt; mit einer Dauer versehen höchstens sieben Tage |
 | WebUI-Konto | bis der Betreiber es löscht. Eine Sitzung verfällt 30 Tage nach ihrer letzten Nutzung; Abmelden oder ein neues Passwort beendet sie sofort. Der vorläufige Admin verschwindet, sobald das Konto angelegt ist. Die Adresse eines Geräts mit falschen Anmeldeversuchen bleibt eine Minute im Speicher, für die Sperre. Konto, Zertifikat und Zugangsschlüssel kann der Betreiber in eine mit Passwort verschlüsselte Datei exportieren; sie verlässt den Rechner nur, wenn er sie selbst weitergibt |
 | Sperrliste der Weboberfläche | Fehlversuche je Netz eine Stunde im Speicher. Die erste Sperre (eine Minute) steht nur im Speicher, Wiederholungen in der Datenablage; die längste automatische Sperre dauert 7 Tage, 24 Stunden nach ihrem Ende ist der Eintrag gelöscht. Einträge von Hand bleiben, bis der Betreiber sie löscht oder ihre Dauer abläuft (dann ebenso 24 Stunden). Ohne Reverse Proxy gibt es keine Liste |
 | Zugriffe beim Nachsehen nach Updates | auf dem Server des Betreibers **höchstens sieben Tage**: die Zugriffsprotokolle werden täglich gewechselt, sieben werden vorgehalten; Forgejo selbst schreibt einzelne Anfragen nicht mit. Was GitHub aufbewahrt, bestimmt GitHub (siehe [unten](#das-nachsehen-nach-updates)) |
@@ -406,6 +414,11 @@ Daten. Auf einem gemieteten Server liegt alles aus der Tabelle „Was gespeicher
 wird“ beim Hoster, auch wenn alle vier Stufen dort lokal laufen. Er gehört dann
 in die Auftragsverarbeitung.
 
+**Die Chat-Anbindung darf auf einem dritten Rechner laufen.** Seit 0.8.0.00104-alpha
+nimmt der Server sie auch über das Heimnetz an, nur verschlüsselt und mit Schlüssel. Hin gehen
+Chatnachrichten mit Anzeigenamen, Befehle und Ereignisse, zurück die Antworten und
+Aktionen, siehe [Datensparsamkeit](#datensparsamkeit-im-entwurf).
+
 ### Das volle Backup
 
 Seit 0.6.8.03364-alpha kann der Betreiber alles, was sich nicht neu laden lässt,
@@ -522,6 +535,12 @@ sonst vollständig lokalen Betrieb.
   einem Entwicklerklon erscheint nur ein Hinweis, geladen wird dort nichts -
   nachgesehen wird trotzdem.
 
+**Seit 0.8.0.00712-alpha gilt dasselbe für die Erweiterungen.** Im selben Takt holt Remi AI ein
+Verzeichnis ihrer neuesten Fassungen, von denselben zwei Quellen, mit demselben Lese-Token und
+denselben Angaben. Auch hier wird erst auf Knopfdruck geladen. Welche Erweiterungen installiert
+oder eingeschaltet sind, geht nicht hinaus; wer eine lädt, ist an der abgerufenen Datei zu
+erkennen.
+
 Eine frische Installation über den Runner (`run.bat`) lädt das Release
 ebenfalls von GitHub, mit denselben Angaben - einmal, bei der Einrichtung.
 
@@ -580,7 +599,8 @@ anderem:
 - das Profil der sprechenden Person samt gespeicherter Merkmale
 - das Profil einer zweiten Person, wenn sie in der Nachricht erwähnt wird
 - ob für diese Person eine Moderationsstufe aktiv ist
-- Zustandsdaten des Streams und der Persona
+- Zustandsdaten des Streams und der Persona, auch eigene Werte, wenn der Betreiber sie in der
+  Persona verwendet
 
 Wer also einen Cloud-Anbieter für das Sprachmodell nutzt, überträgt damit die
 gespeicherten Zuschauerdaten an diesen Anbieter - nicht als Datenbank-Export,
@@ -636,6 +656,10 @@ als eigene Befehlsart, strikt getrennt von allem, was das Sprachmodell erzeugt -
 gesendet werden muss er aber von der Anbindung an die Chat-Plattform. Die
 mitgelieferte tut das. Wer eine eigene baut, muss den Befehl weiterreichen,
 sonst läuft der Widerspruchsweg ins Leere, während dieses Papier ihn zusagt.
+
+**Er hängt an der Erweiterung „Streaming“.** Schaltet der Betreiber sie aus, kann sich niemand mehr
+abmelden: Wer es versucht, bekommt eine Absage, und die Oberfläche weist den Betreiber darauf
+hin. Schon eingelegte Widersprüche gelten weiter.
 
 Er **leert und sperrt** die betroffenen Felder. Das Sperren ist dabei der
 wichtigere Teil: Ein bloßes Löschen würde bedeuten, dass die Gedächtnispflege
@@ -805,7 +829,8 @@ Tagebucheintrag lässt sich dann keinem aktuellen Profil mehr zuordnen.
 **Wer möchte, verknüpft den neuen Namen selbst mit dem alten** - mit dem
 Befehl `!umbenannt`. Ob beide Namen zur selben Person gehören, prüft die
 Chat-Anbindung über die Plattform-Kennung; der Befehl nimmt keinen Namen
-entgegen, niemand kann also ein fremdes Profil übernehmen. Der Agent bekommt
+entgegen, niemand kann damit also ein fremdes Profil übernehmen (bis
+0.8.0.00511-alpha gab es dafür einen [Umweg über das Modell](sicherheit.md#auf-dem-rückweg)). Der Agent bekommt
 nur das Namenspaar. Übertragen werden das **Profil** und die
 **Moderationsvorgänge** - eine Umbenennung setzt die Eskalationsstufe also
 nicht zurück. Ein Widerspruch, der unter einem der beiden Namen eingelegt
@@ -864,15 +889,18 @@ weil es nie ankommt:
   YouTube oder Discord, keine Kanäle, keine Plattform-Schnittstelle. Er sieht
   nur, was ein Client ihm schickt. Schreibt der Betreiber in der Weboberfläche,
   gibt der Server die Nachricht an Streamer.bot weiter, und erst Streamer.bot
-  stellt sie mit dem dort angemeldeten Konto in den Twitch-Chat. Dafür kennt der
-  Server nur dessen Adresse und Passwort. Diese Verbindung ist in der Regel
-  unverschlüsselt und gehört deshalb ins eigene Netz; das Passwort selbst geht
-  nicht darüber, nur ein daraus errechneter Wert. Ohne eingetragenes Streamer.bot
+  stellt sie mit dem dort angemeldeten Konto in den Twitch-Chat. Ist Streamer.bot
+  [gekoppelt](sicherheit.md#zwei-schlüssel-statt-einem), läuft das über dessen eigene
+  Verbindung. Sonst kennt der Server nur dessen Adresse und Passwort; dieser Weg ist in der Regel
+  unverschlüsselt und gehört deshalb ins eigene Netz, das Passwort selbst geht
+  nicht darüber, nur ein daraus errechneter Wert. Ohne Streamer.bot
   erreicht die Nachricht den Twitch-Chat nicht; Remi AI verarbeitet sie wie jede
   andere Chatnachricht.
 - **Keine Ausführungsrechte.** Moderationsaktionen werden vom Server
   vorgeschlagen und an den Client übergeben. Ausgeführt werden sie dort. Der
-  Server könnte niemanden sperren, selbst wenn er wollte.
+  Server könnte niemanden sperren, selbst wenn er wollte. Mit einem Timeout, Bann oder
+  einer Verwarnung geht auch der **Grund** hinaus, den der Agent formuliert, und steht danach bei
+  der Plattform. Wer ihn dort sieht und wie lange er bleibt, bestimmt sie.
 - **Keine Identitäten.** Gespeichert werden Chat-Anzeigenamen. Ob dahinter eine
   reale Person steht und welche, weiß der Server nicht.
 - **Keine sensiblen Angaben im Chat.** Die Chatregeln, die vor dem ersten
@@ -916,6 +944,9 @@ Was ein Betreiber vor dem Produktivbetrieb für sich klären sollte:
   mit ihm und die Klärung, wer Auskunft gibt und löscht.
 - **Auskunft und Löschung.** Wie wird eine Anfrage beantwortet, und wer kommt an
   die Dateien?
+- **Eigene Skripte.** Ein [eigenes Skript](sicherheit.md#erweiterungen-und-eigene-skripte) kann
+  speichern und senden, was sein Autor will. Dieses Papier beschreibt das nicht; wer eines
+  freigibt, verantwortet es selbst.
 - **Aufbewahrung.** Profile bleiben unbefristet. Ist das gewollt?
 
 Die technischen Voraussetzungen - lokale Verarbeitung, wo möglich; Widerspruch

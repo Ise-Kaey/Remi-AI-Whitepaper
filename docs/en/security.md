@@ -41,7 +41,8 @@ ad breaks are accepted only when marked as originating from that sender. This
 cannot be forged from chat, because the client prepends the real name to every
 viewer message - the marking then no longer sits where it would count.
 Additionally the name is reserved and can never exist as a real chatter, so the
-namespace is collision-free.
+namespace is collision-free. Once the client is [paired](#two-keys-instead-of-one),
+they no longer come through the chat at all.
 
 In addition: control blocks are removed before a reply is written to the
 conversation history. Control text therefore cannot re-inject itself by way of
@@ -113,6 +114,44 @@ target. Up to 0.7.0.00820-alpha there was a gap here: if the model wrote such a 
 itself, it went out unchecked. Since 0.7.0.00821-alpha it is rendered harmless. What
 viewers write in chat was never affected; it is defused on the way in.
 
+A second gap did concern viewers. Up to 0.8.0.00511-alpha someone could talk the agent in chat
+into issuing the internal command for a rename or an objection itself. That made it possible to
+take over another person's profile under one's own name. Since 0.8.0.00612-alpha the
+server no longer accepts either from the model, only from the client.
+
+## Two keys instead of one
+
+Since 0.8.0.00411-alpha the shipped client separates what it is allowed to do. One key covers
+chat, a second one control: commands, events, redemptions and the actions the server hands
+back.
+
+- **Pairing needs a human.** The client asks, both sides show the same code, and it can only
+  be allowed on the computer running Remi AI or in the paired window. The second key is created
+  in the process and handed out exactly once.
+- **After that it no longer travels over the wire.** On the standing connection the client
+  proves that it knows the key, and the server signs every action with it. The shipped client
+  only carries out what is signed that way.
+- **The chat key then controls nothing any more.** Whoever holds only that one can write, but
+  cannot fake an event or a command.
+- **From another computer only encrypted.** The client recognises the server by the fingerprint
+  of its certificate, which is part of the address entered.
+
+Without pairing, one key still covers everything.
+
+## Extensions and your own scripts
+
+Since 0.8.0 streaming, Twitch and moderation sit in extensions. They come from the project
+itself and can be updated individually. **An update is only accepted if the project signed
+it.** The check happens before a file is written or any code from it runs. The private key for
+this is not part of Remi AI.
+
+**A script of your own is a different matter.** The operator can add Python files for their
+commands. A script may do everything Remi AI may do; it is not sandboxed. Two hurdles stand in
+front of it: it only gets onto the computer as a file, never through the interface or a backup, and
+it runs only after being approved on the computer itself or in the paired window. The approval holds for
+exactly that content; if the file changes, it lapses. Beforehand the interface shows what the
+script accesses. That is a pointer, not a guarantee.
+
 ## Personas from someone else
 
 Since 0.7.0.01025-alpha personas can be passed on. That adds a new sender: the text of a
@@ -143,7 +182,8 @@ A security paper without limits is advertising. Three things belong here:
 **The access layer is a shared secret.** The server checks a configurable key on
 requests. If none is set, it only answers requests from its own computer. With a
 key, whoever holds it may do everything the interface can - it does not tell
-individual clients apart. Who receives it, and whether the path there is encrypted,
+individual clients apart. After [pairing](#two-keys-instead-of-one) that only holds for
+chat. Who receives it, and whether the path there is encrypted,
 remains an operational decision this paper cannot take away.
 
 **The safeguards protect the server, not the model from itself.** Everything

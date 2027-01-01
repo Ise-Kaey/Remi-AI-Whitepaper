@@ -42,7 +42,8 @@ Absender stammend gekennzeichnet sind. Aus dem Chat heraus ist das nicht
 fälschbar, weil der Client jeder Zuschauernachricht den echten Namen voranstellt -
 die Kennzeichnung sitzt dann nicht mehr an der Stelle, an der sie zählt.
 Zusätzlich ist der Name reserviert und kann nie als echter Chatter existieren,
-der Namensraum ist also kollisionsfrei.
+der Namensraum ist also kollisionsfrei. Ist der Client [gekoppelt](#zwei-schlüssel-statt-einem),
+kommen sie gar nicht mehr über den Chat.
 
 Ergänzend: Steuerblöcke werden entfernt, bevor eine Antwort in den
 Gesprächsverlauf geschrieben wird. Steuerungstext kann sich damit nicht über den
@@ -118,6 +119,45 @@ Modell einen solchen Block selbst, ging er ungeprüft mit hinaus. Seit 0.7.0.008
 wird er unschädlich gemacht. Was Zuschauer in den Chat schreiben, war davon nie
 betroffen; es wird schon am Eingang entschärft.
 
+Eine zweite Lücke betraf Zuschauer. Bis 0.8.0.00511-alpha konnte jemand den Agenten im Chat
+dazu überreden, den internen Befehl für eine Umbenennung oder einen Widerspruch selbst
+auszugeben. Damit ließ sich das Profil eines anderen unter den eigenen Namen holen. Seit
+0.8.0.00612-alpha nimmt der Server beides vom Modell nicht mehr an, nur noch vom Client.
+
+## Zwei Schlüssel statt einem
+
+Seit 0.8.0.00411-alpha trennt der mitgelieferte Client, was er darf. Ein Schlüssel gilt für den
+Chat, ein zweiter für die Steuerung: Befehle, Ereignisse, Einlösungen und die Aktionen, die
+der Server zurückgibt.
+
+- **Koppeln braucht einen Menschen.** Der Client fragt an, beide Seiten zeigen denselben Code,
+  und erlaubt wird es nur am Rechner mit Remi AI oder im gekoppelten Fenster. Der zweite
+  Schlüssel entsteht dabei und wird genau einmal herausgegeben.
+- **Danach geht er nicht mehr über die Leitung.** Der Client beweist auf der festen Verbindung,
+  dass er ihn kennt, und der Server unterschreibt jede Aktion damit. Der mitgelieferte Client
+  führt nur aus, was so unterschrieben ist.
+- **Der Chat-Schlüssel steuert dann nichts mehr.** Wer nur ihn hat, kann schreiben, aber kein
+  Ereignis und keinen Befehl vortäuschen.
+- **Von einem anderen Rechner aus nur verschlüsselt.** Den Server erkennt der Client am Fingerabdruck
+  seines Zertifikats, der in der eingetragenen Adresse steht.
+
+Ohne Kopplung bleibt es bei einem Schlüssel für alles.
+
+## Erweiterungen und eigene Skripte
+
+Seit 0.8.0 stecken Streaming, Twitch und Moderation in Erweiterungen. Sie kommen vom
+Projekt selbst und lassen sich einzeln aktualisieren. **Ein Update wird nur angenommen, wenn
+es vom Projekt unterschrieben ist.** Geprüft wird, bevor eine Datei geschrieben wird oder Code
+daraus läuft. Der private Schlüssel dafür liegt nicht in Remi AI.
+
+**Ein eigenes Skript ist etwas anderes.** Der Betreiber kann für seine Befehle
+Python-Dateien ablegen. Ein Skript darf alles, was Remi AI darf, es ist nicht eingesperrt.
+Davor stehen zwei Hürden: Es kommt nur als Datei auf den Rechner, nie über die
+Oberfläche oder ein Backup, und es läuft erst nach einer Freigabe am Rechner oder im gekoppelten
+Fenster. Sie gilt für genau diesen Inhalt; ändert sich die Datei, ist sie hinfällig. Die
+Oberfläche zeigt vorher, worauf das Skript zugreift. Das ist ein Hinweis, keine
+Garantie.
+
 ## Personas aus fremder Hand
 
 Seit 0.7.0.01025-alpha lassen sich Personas weitergeben. Damit kommt ein neuer Absender
@@ -150,7 +190,8 @@ Ein Sicherheitspapier ohne Grenzen ist Werbung. Drei Dinge gehören dazu:
 **Die Zugriffsebene ist ein geteiltes Geheimnis.** Der Server prüft bei
 Anfragen einen konfigurierbaren Schlüssel. Ist keiner gesetzt, beantwortet er nur
 Anfragen vom eigenen Rechner. Mit Schlüssel gilt: Wer ihn hat, darf alles, was die
-Schnittstelle kann - einzelne Clients unterscheidet er nicht. Wer ihn bekommt und
+Schnittstelle kann - einzelne Clients unterscheidet er nicht. Nach dem
+[Koppeln](#zwei-schlüssel-statt-einem) gilt das nur noch für den Chat. Wer ihn bekommt und
 ob der Weg dorthin verschlüsselt ist, bleibt eine Betriebsentscheidung, die
 dieses Papier nicht abnehmen kann.
 
