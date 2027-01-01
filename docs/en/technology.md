@@ -36,7 +36,7 @@ decision that makes the server client-agnostic: any client that speaks the
 common chat format thereby speaks the full protocol - without a line of special
 handling.
 
-**Since 0.8.0.00411-alpha the shipped client has a second line.** Once paired, commands,
+**Since 0.8.0.01115-alpha the shipped client has a second line.** Once paired, commands,
 events and redemptions arrive over a connection of their own with a key of its own, and
 actions go back over it. The content field then carries chat only; the server rejects
 commands and events there. What is said above still holds for any client that is not

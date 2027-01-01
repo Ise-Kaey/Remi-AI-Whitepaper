@@ -14,7 +14,7 @@ Fifteen categories, by default all held locally as files on the operator's machi
 
 | Category | Contents |
 | --- | --- |
-| **Conversation history** | What was said and answered, with sender and time. Voice and chat share one history. Since 0.8.0.00000-alpha it also holds events the agent reacts to. For a raid these are the **name of the channel** and its public details: game, description, tags and link |
+| **Conversation history** | What was said and answered, with sender and time. Voice and chat share one history. Since 0.8.0.01115-alpha it also holds events the agent reacts to. For a raid these are the **name of the channel** and its public details: game, description, tags and link |
 | **Diary** | The condensed version of older conversation segments: a short narrative from the agent's point of view, plus key points - topics, mood, what remained open and which of it has been settled since. **Heavily condensed:** a segment of up to around 50,000 word fragments becomes a few hundred, and details such as preferences are lost on the way. Whoever came up in the conversation may be named in it by their display name |
 | **Private conversation 1:1** (only if used) | What the **operator** writes or says to the agent in private, with a history, diary and archive of its own, separate from the public conversation. Viewers do not take part in it but can be mentioned, see [below](#the-operators-private-conversation) |
 | **Viewer profiles** | Display name, preferred form of address, recorded gender, optionally a birthday, the language they wish to be addressed in, the time of their last message, plus categorised traits ("likes cats"), a free-text field, and the agent's standing assessment of the person (such as *trusted*, *stranger*, *sceptical*). Plus three **timestamps**: when someone first appeared, when they were last greeted, and when they were last wished a happy birthday |
@@ -398,7 +398,7 @@ sees the data. On a rented server everything from the table "What is stored" sit
 with the hosting provider, even if all four stages run locally there. The provider
 then belongs among the processors.
 
-**The chat connector may run on a third computer.** Since 0.8.0.00104-alpha the server also
+**The chat connector may run on a third computer.** Since 0.8.0.01115-alpha the server also
 accepts it over the home network, only encrypted and with a key. Chat messages with display
 names, commands and events go in, replies and actions come back, see
 [data minimisation](#data-minimisation-by-design).
@@ -515,7 +515,7 @@ operation.
   developer clone only a notice appears and nothing is downloaded - the check
   happens all the same.
 
-**Since 0.8.0.00712-alpha the same applies to the extensions.** At the same interval Remi AI
+**Since 0.8.0.01115-alpha the same applies to the extensions.** At the same interval Remi AI
 fetches a list of their latest versions, from the same two sources, with the same read token and
 the same details. Here, too, nothing is downloaded until the operator clicks. Which extensions
 are installed or switched on does not go out; whoever downloads one can be recognised by the file
@@ -795,7 +795,7 @@ longer be linked to any current profile.
 **Anyone who wants to links the new name to the old one themselves** - with
 the command `!umbenannt`. Whether both names belong to the same person is
 checked by the chat connector via the platform ID; the command takes no name,
-so nobody can take over someone else's profile with it (up to 0.8.0.00511-alpha there was
+so nobody can take over someone else's profile with it (up to 0.7.2.00121-alpha there was
 a [detour through the model](security.md#on-the-way-back) for that). The agent only receives the
 pair of names. The **profile** and the **moderation records** are transferred
 - a rename therefore does not reset the escalation level. An objection lodged

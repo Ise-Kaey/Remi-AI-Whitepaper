@@ -114,14 +114,14 @@ target. Up to 0.7.0.00820-alpha there was a gap here: if the model wrote such a 
 itself, it went out unchecked. Since 0.7.0.00821-alpha it is rendered harmless. What
 viewers write in chat was never affected; it is defused on the way in.
 
-A second gap did concern viewers. Up to 0.8.0.00511-alpha someone could talk the agent in chat
+A second gap did concern viewers. Up to 0.7.2.00121-alpha someone could talk the agent in chat
 into issuing the internal command for a rename or an objection itself. That made it possible to
-take over another person's profile under one's own name. Since 0.8.0.00612-alpha the
+take over another person's profile under one's own name. Since 0.8.0.01115-alpha the
 server no longer accepts either from the model, only from the client.
 
 ## Two keys instead of one
 
-Since 0.8.0.00411-alpha the shipped client separates what it is allowed to do. One key covers
+Since 0.8.0.01115-alpha the shipped client separates what it is allowed to do. One key covers
 chat, a second one control: commands, events, redemptions and the actions the server hands
 back.
 

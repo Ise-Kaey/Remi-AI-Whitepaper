@@ -119,14 +119,14 @@ Modell einen solchen Block selbst, ging er ungeprüft mit hinaus. Seit 0.7.0.008
 wird er unschädlich gemacht. Was Zuschauer in den Chat schreiben, war davon nie
 betroffen; es wird schon am Eingang entschärft.
 
-Eine zweite Lücke betraf Zuschauer. Bis 0.8.0.00511-alpha konnte jemand den Agenten im Chat
+Eine zweite Lücke betraf Zuschauer. Bis 0.7.2.00121-alpha konnte jemand den Agenten im Chat
 dazu überreden, den internen Befehl für eine Umbenennung oder einen Widerspruch selbst
 auszugeben. Damit ließ sich das Profil eines anderen unter den eigenen Namen holen. Seit
-0.8.0.00612-alpha nimmt der Server beides vom Modell nicht mehr an, nur noch vom Client.
+0.8.0.01115-alpha nimmt der Server beides vom Modell nicht mehr an, nur noch vom Client.
 
 ## Zwei Schlüssel statt einem
 
-Seit 0.8.0.00411-alpha trennt der mitgelieferte Client, was er darf. Ein Schlüssel gilt für den
+Seit 0.8.0.01115-alpha trennt der mitgelieferte Client, was er darf. Ein Schlüssel gilt für den
 Chat, ein zweiter für die Steuerung: Befehle, Ereignisse, Einlösungen und die Aktionen, die
 der Server zurückgibt.
 

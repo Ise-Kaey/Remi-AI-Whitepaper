@@ -15,7 +15,7 @@ Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 
 | Kategorie | Inhalt |
 | --- | --- |
-| **Gesprächsverlauf** | Was gesagt und geantwortet wurde, mit Absender und Zeitpunkt. Sprache und Chat teilen sich einen Verlauf. Seit 0.8.0.00000-alpha stehen auch Ereignisse darin, auf die der Agent reagiert. Bei einem Raid sind das der **Name des Kanals** und dessen öffentliche Angaben: Spiel, Beschreibung, Schlagwörter und Link |
+| **Gesprächsverlauf** | Was gesagt und geantwortet wurde, mit Absender und Zeitpunkt. Sprache und Chat teilen sich einen Verlauf. Seit 0.8.0.01115-alpha stehen auch Ereignisse darin, auf die der Agent reagiert. Bei einem Raid sind das der **Name des Kanals** und dessen öffentliche Angaben: Spiel, Beschreibung, Schlagwörter und Link |
 | **Tagebuch** | Die verdichtete Fassung älterer Gesprächsabschnitte: eine kurze Erzählung aus Sicht des Agenten, dazu Stichpunkte - Themen, Stimmung, was offen blieb und was davon seither erledigt ist. **Stark verdichtet:** ein Abschnitt von bis zu rund 50 000 Wortbestandteilen wird zu einigen hundert, Einzelheiten wie Vorlieben gehen dabei unter. Wer im Gespräch vorkam, kann darin unter seinem Anzeigenamen genannt sein |
 | **Privates Gespräch 1:1** (nur wenn genutzt) | Was der **Betreiber** unter vier Augen mit dem Agenten schreibt oder spricht, mit eigenem Verlauf, Tagebuch und Archiv, getrennt vom öffentlichen Gespräch. Zuschauer schreiben dort nicht mit, können darin aber vorkommen, siehe [unten](#das-private-gespräch-des-betreibers) |
 | **Zuschauerprofile** | Anzeigename, bevorzugte Anrede, hinterlegtes Geschlecht, optional Geburtstag, die gewünschte Sprache der Anrede, der Zeitpunkt der letzten Nachricht, dazu kategorisierte Merkmale („mag Katzen"), ein Freitextfeld und eine Einstufung der Person durch den Agenten (etwa *vertraut*, *fremd*, *skeptisch*). Dazu drei **Zeitstempel**: wann jemand zum ersten Mal auftrat, wann er zuletzt begrüßt wurde und wann zuletzt zum Geburtstag gratuliert wurde |
@@ -414,7 +414,7 @@ Daten. Auf einem gemieteten Server liegt alles aus der Tabelle „Was gespeicher
 wird“ beim Hoster, auch wenn alle vier Stufen dort lokal laufen. Er gehört dann
 in die Auftragsverarbeitung.
 
-**Die Chat-Anbindung darf auf einem dritten Rechner laufen.** Seit 0.8.0.00104-alpha
+**Die Chat-Anbindung darf auf einem dritten Rechner laufen.** Seit 0.8.0.01115-alpha
 nimmt der Server sie auch über das Heimnetz an, nur verschlüsselt und mit Schlüssel. Hin gehen
 Chatnachrichten mit Anzeigenamen, Befehle und Ereignisse, zurück die Antworten und
 Aktionen, siehe [Datensparsamkeit](#datensparsamkeit-im-entwurf).
@@ -535,7 +535,7 @@ sonst vollständig lokalen Betrieb.
   einem Entwicklerklon erscheint nur ein Hinweis, geladen wird dort nichts -
   nachgesehen wird trotzdem.
 
-**Seit 0.8.0.00712-alpha gilt dasselbe für die Erweiterungen.** Im selben Takt holt Remi AI ein
+**Seit 0.8.0.01115-alpha gilt dasselbe für die Erweiterungen.** Im selben Takt holt Remi AI ein
 Verzeichnis ihrer neuesten Fassungen, von denselben zwei Quellen, mit demselben Lese-Token und
 denselben Angaben. Auch hier wird erst auf Knopfdruck geladen. Welche Erweiterungen installiert
 oder eingeschaltet sind, geht nicht hinaus; wer eine lädt, ist an der abgerufenen Datei zu
@@ -830,7 +830,7 @@ Tagebucheintrag lässt sich dann keinem aktuellen Profil mehr zuordnen.
 Befehl `!umbenannt`. Ob beide Namen zur selben Person gehören, prüft die
 Chat-Anbindung über die Plattform-Kennung; der Befehl nimmt keinen Namen
 entgegen, niemand kann damit also ein fremdes Profil übernehmen (bis
-0.8.0.00511-alpha gab es dafür einen [Umweg über das Modell](sicherheit.md#auf-dem-rückweg)). Der Agent bekommt
+0.7.2.00121-alpha gab es dafür einen [Umweg über das Modell](sicherheit.md#auf-dem-rückweg)). Der Agent bekommt
 nur das Namenspaar. Übertragen werden das **Profil** und die
 **Moderationsvorgänge** - eine Umbenennung setzt die Eskalationsstufe also
 nicht zurück. Ein Widerspruch, der unter einem der beiden Namen eingelegt
