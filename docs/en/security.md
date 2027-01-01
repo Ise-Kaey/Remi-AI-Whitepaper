@@ -147,10 +147,18 @@ this is not part of Remi AI.
 
 **A script of your own is a different matter.** The operator can add Python files for their
 commands. A script may do everything Remi AI may do; it is not sandboxed. Two hurdles stand in
-front of it: it only gets onto the computer as a file, never through the interface or a backup, and
-it runs only after being approved on the computer itself or in the paired window. The approval holds for
-exactly that content; if the file changes, it lapses. Beforehand the interface shows what the
-script accesses. That is a pointer, not a guarantee.
+front of it:
+
+- **Uploading only works on the computer running Remi AI or in the paired window**, not in a
+  browser on another device. From another computer the window also asks for the password of the
+  WebUI account. Uploading through the interface exists since 0.8.0.01220-alpha; before that the
+  file had to be put into the folder by hand. A backup never brings a script along.
+- **It runs only after being approved**, again only on the computer itself or in the paired
+  window. The approval holds for exactly that content; if the file changes or is replaced, the
+  approval lapses.
+
+Before the approval the interface shows what the script accesses. That is a pointer, not a
+guarantee.
 
 ## Personas from someone else
 

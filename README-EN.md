@@ -16,7 +16,7 @@ streaming, but [not built for that alone](#streaming-is-the-reference-case-not-t
 > how it handles viewer data, and why the control layer was designed the way it
 > was.
 
-**As of:** 1 January 2027 · describes Remi AI **0.8.0.01217-alpha**. Older
+**As of:** 1 January 2027 · describes Remi AI **0.8.0.01220-alpha**. Older
 versions may differ.
 
 ## What this is about

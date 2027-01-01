@@ -151,11 +151,18 @@ es vom Projekt unterschrieben ist.** Geprüft wird, bevor eine Datei geschrieben
 daraus läuft. Der private Schlüssel dafür liegt nicht in Remi AI.
 
 **Ein eigenes Skript ist etwas anderes.** Der Betreiber kann für seine Befehle
-Python-Dateien ablegen. Ein Skript darf alles, was Remi AI darf, es ist nicht eingesperrt.
-Davor stehen zwei Hürden: Es kommt nur als Datei auf den Rechner, nie über die
-Oberfläche oder ein Backup, und es läuft erst nach einer Freigabe am Rechner oder im gekoppelten
-Fenster. Sie gilt für genau diesen Inhalt; ändert sich die Datei, ist sie hinfällig. Die
-Oberfläche zeigt vorher, worauf das Skript zugreift. Das ist ein Hinweis, keine
+Python-Dateien hinterlegen. Ein Skript darf alles, was Remi AI darf, es ist nicht eingesperrt.
+Davor stehen zwei Hürden:
+
+- **Hochladen geht nur am Rechner mit Remi AI oder im gekoppelten Fenster**, nicht in einem
+  Browser auf einem anderen Gerät. Von einem anderen Rechner aus verlangt das Fenster zusätzlich
+  das Passwort des WebUI-Kontos. Den Weg über die Oberfläche gibt es seit 0.8.0.01220-alpha,
+  vorher musste die Datei von Hand in den Ordner. Ein Backup bringt nie ein Skript mit.
+- **Es läuft erst nach einer Freigabe**, ebenfalls nur am Rechner oder im gekoppelten Fenster.
+  Sie gilt für genau diesen Inhalt; ändert sich die Datei oder wird sie ersetzt, ist die
+  Freigabe hinfällig.
+
+Die Oberfläche zeigt vor der Freigabe, worauf das Skript zugreift. Das ist ein Hinweis, keine
 Garantie.
 
 ## Personas aus fremder Hand
