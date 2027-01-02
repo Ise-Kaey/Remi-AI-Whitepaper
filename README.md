@@ -16,7 +16,7 @@ täglich im Live-Streaming, gebaut ist er [nicht nur dafür](#streaming-ist-der-
 > ist, wie es mit Zuschauerdaten umgeht und warum die Steuerungsebene so
 > entworfen wurde, wie sie entworfen wurde.
 
-**Stand:** 01.01.2027 · beschreibt Remi AI **0.8.0.01220-alpha**. Ältere
+**Stand:** 02.01.2027 · beschreibt Remi AI **0.8.0.01738-alpha**. Ältere
 Versionen können abweichen.
 
 ## Worum es hier geht
@@ -73,6 +73,7 @@ kann, bestimmt, worüber Sicherheit und Datenschutz überhaupt zu reden haben.
 | **Chat** | Liest mit und antwortet nicht auf alles - nach Wahrscheinlichkeit, aber immer bei direkter Ansprache. Begrüßt Zuschauer beim ersten Auftauchen, fasst auf Anforderung zusammen |
 | **Gedächtnis** | Ein gemeinsamer Gesprächsverlauf für Sprache und Chat, dazu Profile zu einzelnen Zuschauern. Beides fließt in jede Antwort ein. Daneben kann der Betreiber ein [privates Gespräch](docs/de/daten.md#das-private-gespräch-des-betreibers) mit dem Agenten führen, mit eigenem Verlauf |
 | **Moderation** | Kann Verwarnung, Timeout, Bann und Begnadigung **vorschlagen**. Ausgeführt wird ausschließlich vom Client - der Server hat keine Plattformrechte. Sie ist eine eigene Erweiterung und lässt sich ganz abschalten |
+| **Twitch-Befehle** | Mit der Twitch-Erweiterung kann der Agent auch von sich aus Umfragen, Vorhersagen und Ankündigungen starten, eigene Timeouts aufheben und auf Bitte von Streamer oder Mod Nachrichten anheften. Auch das führt der Client aus; jeder Befehl lässt sich einzeln abschalten |
 | **Persona** | Wer der Agent ist, steht in einer austauschbaren Datei, lässt sich im laufenden Betrieb wechseln und [weitergeben](docs/de/daten.md#stimmen-und-personas-weitergeben) |
 
 Die Moderation ist dabei der Teil mit Zähnen, und deshalb der Grund, warum die

@@ -14,7 +14,7 @@ Fifteen categories, by default all held locally as files on the operator's machi
 
 | Category | Contents |
 | --- | --- |
-| **Conversation history** | What was said and answered, with sender and time. Voice and chat share one history. Since 0.8.0.01115-alpha it also holds events the agent reacts to. For a raid these are the **name of the channel** and its public details: game, description, tags and link |
+| **Conversation history** | What was said and answered, with sender and time. Voice and chat share one history. Since 0.8.0.01115-alpha it also holds events the agent reacts to. For a raid these are the **name of the channel** and its public details: game, description, tags and link. Since 0.8.0.01322-alpha the operator chooses for each command and each script of their own whether trigger and reply go in; the trigger includes **who** gave the command. Since 0.8.0.01738-alpha it also holds announcements in the channel and, unless the operator switches it off, polls and predictions with title, answers and result, but **without those who voted**: Remi AI never learns them |
 | **Diary** | The condensed version of older conversation segments: a short narrative from the agent's point of view, plus key points - topics, mood, what remained open and which of it has been settled since. **Heavily condensed:** a segment of up to around 50,000 word fragments becomes a few hundred, and details such as preferences are lost on the way. Whoever came up in the conversation may be named in it by their display name |
 | **Private conversation 1:1** (only if used) | What the **operator** writes or says to the agent in private, with a history, diary and archive of its own, separate from the public conversation. Viewers do not take part in it but can be mentioned, see [below](#the-operators-private-conversation) |
 | **Viewer profiles** | Display name, preferred form of address, recorded gender, optionally a birthday, the language they wish to be addressed in, the time of their last message, plus categorised traits ("likes cats"), a free-text field, and the agent's standing assessment of the person (such as *trusted*, *stranger*, *sceptical*). Plus three **timestamps**: when someone first appeared, when they were last greeted, and when they were last wished a happy birthday |
@@ -260,6 +260,12 @@ No new recipient is added that way: what goes there is an excerpt of what the
 reply would receive anyway. An **endpoint of its own**, by contrast, is a
 further provider with its own excerpt - whoever sets one should count it among
 the processors.
+
+It is **skipped** when someone addresses the agent directly: the message then goes
+straight to the main language model with the full context. Since 0.8.0.01322-alpha this also applies to keywords the
+operator sets in the Streaming extension, such as “discord”, at most once a minute
+per entry. The text stored for it goes along for this one reply; no new recipient
+is added.
 
 ### When the agent speaks on its own
 
@@ -534,6 +540,14 @@ sees the IP address and the time:
 - **At most once a week** the country database - only if the operator bans countries
   and agreed to the first download.
 
+**Images from external providers load directly in the browser.** Since 0.8.0.01526-alpha there is a
+switch for this, off by default. If the operator turns it on, every device showing the chat of the
+web interface loads emotes from other channels and GIFs from the provider itself, such as Twitch,
+7TV or Giphy. The provider sees the IP address of that device, the time and the image requested, but
+neither the chat nor the address of the interface. Only providers registered by an extension are
+allowed, and only over HTTPS. Remi AI keeps the image addresses in memory only. Viewers are not
+affected, they do not see this interface.
+
 ### And the opposite pole: fully external operation
 
 The same freedom of choice applies in the other direction. Anyone who points all
@@ -578,6 +592,7 @@ contains:
 - the profile of the person speaking, including stored traits
 - the profile of a second person, if they are mentioned in the message
 - whether a moderation level is active for this person
+- whether they are a mod or VIP in the channel, and what a running poll or prediction currently shows (since 0.8.0.01738-alpha)
 - state data about the stream and the persona, including values of the operator's own if they use
   them in the persona
 
@@ -862,6 +877,11 @@ arrive:
   anyone even if it wanted to. A timeout, ban or warning also carries the **reason** the agent
   worded, and it then sits with the platform. Who sees it there and how long it stays is up to
   the platform.
+  Since 0.8.0.01738-alpha the agent's Twitch commands take the same path: polls, predictions and announcements go out with
+  its text, lifting a timeout with the name, pinning with the number of the message.
+- **Roles and numbers only for a while.** Since 0.8.0.01738-alpha the client sends the number of every chat message and the
+  role of its sender: viewer, VIP, mod or streamer. Both are held in memory only, for the latest 500 messages together with
+  name and text, and never in the profile. The same goes for the pinned message the interface shows.
 - **No identities.** What is stored are chat display names. Whether a real
   person stands behind one, and which, the server does not know.
 - **No sensitive details in chat.** The chat rules, which have to be accepted
@@ -941,6 +961,11 @@ about; it would not unify the signal but devalue it.
 The marking covers chat. For spoken output there is no textual counterpart -
 there, recognisability rests on the context in which the agent appears and on
 the notices the operator places outside chat.
+
+**Polls and predictions carry no mark.** Since 0.8.0.01738-alpha the agent can start both on Twitch,
+also of its own accord. Title and answers then come from the model but appear under the streamer's
+account and without any notice of it. Announcements, by contrast, are marked like any other reply.
+Anyone who does not want that switches the two commands off.
 
 **And if someone asks directly?** Since 0.7.2.00102-alpha the model gets a fixed rule
 for this with every persona, and it depends on the marking:

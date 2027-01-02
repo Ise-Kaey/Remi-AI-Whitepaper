@@ -15,7 +15,7 @@ Betreibers (siehe [Wo die Daten liegen](#wo-die-daten-liegen)):
 
 | Kategorie | Inhalt |
 | --- | --- |
-| **Gesprächsverlauf** | Was gesagt und geantwortet wurde, mit Absender und Zeitpunkt. Sprache und Chat teilen sich einen Verlauf. Seit 0.8.0.01115-alpha stehen auch Ereignisse darin, auf die der Agent reagiert. Bei einem Raid sind das der **Name des Kanals** und dessen öffentliche Angaben: Spiel, Beschreibung, Schlagwörter und Link |
+| **Gesprächsverlauf** | Was gesagt und geantwortet wurde, mit Absender und Zeitpunkt. Sprache und Chat teilen sich einen Verlauf. Seit 0.8.0.01115-alpha stehen auch Ereignisse darin, auf die der Agent reagiert. Bei einem Raid sind das der **Name des Kanals** und dessen öffentliche Angaben: Spiel, Beschreibung, Schlagwörter und Link. Seit 0.8.0.01322-alpha wählt der Betreiber je Befehl und je eigenem Skript, ob Auslöser und Antwort hineinkommen; zum Auslöser gehört, **wer** den Befehl gegeben hat. Seit 0.8.0.01738-alpha stehen auch Ankündigungen im Kanal darin und, solange der Betreiber es nicht abschaltet, Umfragen und Vorhersagen mit Titel, Antworten und Ergebnis, aber **ohne die Abstimmenden**: Die erfährt Remi AI nicht |
 | **Tagebuch** | Die verdichtete Fassung älterer Gesprächsabschnitte: eine kurze Erzählung aus Sicht des Agenten, dazu Stichpunkte - Themen, Stimmung, was offen blieb und was davon seither erledigt ist. **Stark verdichtet:** ein Abschnitt von bis zu rund 50 000 Wortbestandteilen wird zu einigen hundert, Einzelheiten wie Vorlieben gehen dabei unter. Wer im Gespräch vorkam, kann darin unter seinem Anzeigenamen genannt sein |
 | **Privates Gespräch 1:1** (nur wenn genutzt) | Was der **Betreiber** unter vier Augen mit dem Agenten schreibt oder spricht, mit eigenem Verlauf, Tagebuch und Archiv, getrennt vom öffentlichen Gespräch. Zuschauer schreiben dort nicht mit, können darin aber vorkommen, siehe [unten](#das-private-gespräch-des-betreibers) |
 | **Zuschauerprofile** | Anzeigename, bevorzugte Anrede, hinterlegtes Geschlecht, optional Geburtstag, die gewünschte Sprache der Anrede, der Zeitpunkt der letzten Nachricht, dazu kategorisierte Merkmale („mag Katzen"), ein Freitextfeld und eine Einstufung der Person durch den Agenten (etwa *vertraut*, *fremd*, *skeptisch*). Dazu drei **Zeitstempel**: wann jemand zum ersten Mal auftrat, wann er zuletzt begrüßt wurde und wann zuletzt zum Geburtstag gratuliert wurde |
@@ -270,6 +270,13 @@ Damit kommt kein neuer Empfänger hinzu: was dorthin geht, ist ein Ausschnitt
 dessen, was die Antwort ohnehin bekäme. Ein **eigener Endpunkt** dagegen ist
 ein weiterer Anbieter mit eigenem Ausschnitt - wer einen einstellt, sollte ihn
 in der Auftragsverarbeitung mitzählen.
+
+Sie **entfällt**, wenn jemand den Agenten direkt anspricht: Dann geht die Nachricht
+gleich mit dem vollen Kontext an das Haupt-Sprachmodell.
+Seit 0.8.0.01322-alpha gilt das auch für Stichwörter, die der Betreiber in der
+Erweiterung Streaming hinterlegt, etwa „discord“, je Eintrag höchstens einmal in
+der Minute. Der hinterlegte Text geht für diese eine Antwort mit, neue Empfänger
+kommen nicht hinzu.
 
 ### Wenn der Agent von sich aus spricht
 
@@ -554,6 +561,14 @@ hier sieht GitHub IP-Adresse und Uhrzeit:
 - **Höchstens einmal pro Woche** die Länderdatenbank - nur, wenn der Betreiber
   Länder sperrt und dem ersten Download zugestimmt hat.
 
+**Bilder fremder Anbieter laden direkt im Browser.** Seit 0.8.0.01526-alpha gibt es dafür einen
+Schalter, der ab Werk aus ist. Schaltet der Betreiber ihn ein, lädt jedes Gerät, das den Chat der
+Weboberfläche zeigt, Emotes anderer Kanäle und GIFs selbst beim Anbieter, etwa Twitch, 7TV oder
+Giphy. Der Anbieter sieht die IP-Adresse dieses Geräts, die Uhrzeit und das abgerufene Bild, aber
+weder den Chat noch die Adresse der Oberfläche. Erlaubt sind nur Anbieter, die eine Erweiterung
+angemeldet hat, und nur über HTTPS. Die Bildadressen hält Remi AI nur im Arbeitsspeicher.
+Zuschauer betrifft das nicht, sie sehen diese Oberfläche nicht.
+
 ### Und der Gegenpol: vollständig fremder Betrieb
 
 Dieselbe Wahlfreiheit gilt in die andere Richtung. Wer alle vier Stufen auf
@@ -599,6 +614,7 @@ anderem:
 - das Profil der sprechenden Person samt gespeicherter Merkmale
 - das Profil einer zweiten Person, wenn sie in der Nachricht erwähnt wird
 - ob für diese Person eine Moderationsstufe aktiv ist
+- ob sie im Kanal Mod oder VIP ist, und was eine laufende Umfrage oder Vorhersage gerade zeigt (seit 0.8.0.01738-alpha)
 - Zustandsdaten des Streams und der Persona, auch eigene Werte, wenn der Betreiber sie in der
   Persona verwendet
 
@@ -901,6 +917,13 @@ weil es nie ankommt:
   Server könnte niemanden sperren, selbst wenn er wollte. Mit einem Timeout, Bann oder
   einer Verwarnung geht auch der **Grund** hinaus, den der Agent formuliert, und steht danach bei
   der Plattform. Wer ihn dort sieht und wie lange er bleibt, bestimmt sie.
+  Seit 0.8.0.01738-alpha gilt dieser Weg auch für die Twitch-Befehle des Agenten: Umfragen, Vorhersagen und
+  Ankündigungen gehen mit seinem Text hinaus, das Aufheben eines Timeouts mit dem Namen, das Anheften mit der Nummer der
+  Nachricht.
+- **Rollen und Nummern nur auf Zeit.** Seit 0.8.0.01738-alpha schickt der Client zu jeder Chatnachricht ihre Nummer und die
+  Rolle des Absenders mit: Zuschauer, VIP, Mod oder Streamer. Beides steht nur im Arbeitsspeicher, für die letzten
+  500 Nachrichten zusammen mit Name und Text, und nie im Profil. Dasselbe gilt für die angeheftete Nachricht, die die
+  Oberfläche zeigt.
 - **Keine Identitäten.** Gespeichert werden Chat-Anzeigenamen. Ob dahinter eine
   reale Person steht und welche, weiß der Server nicht.
 - **Keine sensiblen Angaben im Chat.** Die Chatregeln, die vor dem ersten
@@ -985,6 +1008,11 @@ sondern entwerten.
 Die Markierung deckt den Chat ab. Für die gesprochene Ausgabe gibt es kein
 Gegenstück im Text - dort trägt die Erkennbarkeit der Kontext, in dem der Agent
 auftritt, und die Hinweise, die der Betreiber außerhalb des Chats platziert.
+
+**Umfragen und Vorhersagen tragen keine Markierung.** Seit 0.8.0.01738-alpha kann der Agent beides
+auf Twitch starten, auch von sich aus. Titel und Antworten stammen dann vom Modell, erscheinen aber
+unter dem Konto des Streamers und ohne Hinweis darauf. Ankündigungen sind dagegen gekennzeichnet wie
+jede andere Antwort. Wer das nicht möchte, schaltet die beiden Befehle ab.
 
 **Und wenn jemand direkt fragt?** Seit 0.7.2.00102-alpha bekommt das Modell dafür
 bei jeder Persona eine feste Regel, und sie hängt an der Kennzeichnung:

@@ -36,6 +36,11 @@ Nachricht nachweislich geschickt hat. Das *Ziel* einer Moderationsaktion darf
 aus den Parametern des Vorschlags kommen; der *Akteur* nie. Ohne diese Trennung
 könnte jeder, der Text schreiben darf, im Namen eines anderen handeln.
 
+Dasselbe gilt für Rechte. Seit 0.8.0.01738-alpha kann der Agent einige Twitch-Befehle auslösen. Nachrichten anheften oder
+lösen geht nur, während er dem Streamer oder einem Mod antwortet, Werbung nur beim Streamer und ab Werk gar nicht. Die Rolle
+nennt der Client, ein getipptes „ich bin Mod“ bewirkt nichts. **Eine Grenze bleibt:** Der Server prüft, wem der Agent gerade
+antwortet. Ob diese Person wirklich darum gebeten hat, beurteilt das Modell.
+
 **3. Systemereignisse kommen nur von einem reservierten Absender.** Ereignisse
 wie Raids oder Werbepausen werden nur akzeptiert, wenn sie als von diesem
 Absender stammend gekennzeichnet sind. Aus dem Chat heraus ist das nicht
@@ -136,8 +141,9 @@ der Server zurückgibt.
 - **Danach geht er nicht mehr über die Leitung.** Der Client beweist auf der festen Verbindung,
   dass er ihn kennt, und der Server unterschreibt jede Aktion damit. Der mitgelieferte Client
   führt nur aus, was so unterschrieben ist.
-- **Der Chat-Schlüssel steuert dann nichts mehr.** Wer nur ihn hat, kann schreiben, aber kein
-  Ereignis und keinen Befehl vortäuschen.
+- **Der Chat-Schlüssel steuert dann nichts mehr direkt.** Wer nur ihn hat, kann schreiben, aber kein
+  Ereignis und keinen Befehl vortäuschen. Er kann aber Namen und Rolle frei angeben und so als Mod oder Streamer um das
+  bitten, was denen vorbehalten ist. Auch dieser Schlüssel gehört deshalb in keine fremde Hand.
 - **Von einem anderen Rechner aus nur verschlüsselt.** Den Server erkennt der Client am Fingerabdruck
   seines Zertifikats, der in der eingetragenen Adresse steht.
 

@@ -36,6 +36,11 @@ demonstrably sent the message. The *target* of a moderation action may come from
 the parameters of the proposal; the *actor* never may. Without that separation
 anyone allowed to write text could act in someone else's name.
 
+The same goes for permissions. Since 0.8.0.01738-alpha the agent can trigger some Twitch commands. Pinning or unpinning a
+message only works while it is answering the streamer or a mod, ads only for the streamer and not at all out of the box. The
+client states the role; typing "I am a mod" does nothing. **One limit remains:** the server checks whom the agent is
+answering. Whether that person really asked for it is the model's judgement.
+
 **3. System events come only from a reserved sender.** Events such as raids or
 ad breaks are accepted only when marked as originating from that sender. This
 cannot be forged from chat, because the client prepends the real name to every
@@ -131,8 +136,9 @@ back.
 - **After that it no longer travels over the wire.** On the standing connection the client
   proves that it knows the key, and the server signs every action with it. The shipped client
   only carries out what is signed that way.
-- **The chat key then controls nothing any more.** Whoever holds only that one can write, but
-  cannot fake an event or a command.
+- **The chat key then controls nothing directly any more.** Whoever holds only that one can write, but
+  cannot fake an event or a command. They can, however, state any name and role and so ask, as a mod or the streamer, for what
+  is reserved to them. This key does not belong in anyone else's hands either.
 - **From another computer only encrypted.** The client recognises the server by the fingerprint
   of its certificate, which is part of the address entered.
 
